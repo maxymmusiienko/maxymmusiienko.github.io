@@ -5,9 +5,9 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="robots" content="noindex, nofollow">
-<title>Posts | Криптографія та безпека</title>
+<title>Posts | Сучасна криптографія та безпека</title>
 <meta name="keywords" content="">
-<meta name="description" content="Posts - Криптографія та безпека">
+<meta name="description" content="Posts - Сучасна криптографія та безпека">
 <meta name="author" content="">
 <link rel="canonical" href="http://localhost:1313/posts/">
 <link crossorigin="anonymous" href="/assets/css/stylesheet.68e6a86280b3f6bdd5c6af2f23dea1007fc022597d78d46786b8d0385b064f9f.css" integrity="sha256-aOaoYoCz9r3Vxq8vI96hAH/AIll9eNRnhrjQOFsGT58=" rel="preload stylesheet" as="style">
@@ -89,7 +89,7 @@
     <header class="header">
     <nav class="header-nav">
         <div class="logo">
-            <a href="http://localhost:1313/" accesskey="h" title="Криптографія та безпека (Alt + H)">Криптографія та безпека</a>
+            <a href="http://localhost:1313/" accesskey="h" title="Сучасна криптографія та безпека (Alt + H)">Сучасна криптографія та безпека</a>
             <div class="logo-switches">
                 <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
                     <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
@@ -147,6 +147,23 @@
 
 <article class="post-entry"> 
   <header class="entry-header">
+    <h2 class="entry-hint-parent">Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>У постквантовій криптографії на ґратках є одна підступна річ: на папері схема цифрового підпису може виглядати елегантно й математично бездоганно, але одна «неправильна» геометрична деталь у способі округлення повністю знищує її безпеку.
+У цій статті розберемося на пальцях та на 2D-прикладах із кодом на Rust, чому наївні підписи на ґратках «зливають» приватний ключ через звичайну статистику, і навіщо криптографи вигадали складні алгоритми семплювання з дискретного гауссіана (фреймворк GPV).
+Базові поняття: ґратка, базис і складна задача Якщо звичайний векторний простір $\mathbb{R}^n$ — це суцільна безперервна площина або простір, то ґратка $\mathcal{L}$ — це регулярна дискретна сітка точок у ньому. Формально, маючи набір лінійно незалежних базисних векторів $B = \{\mathbf{b}_1, \dots, \mathbf{b}_n\} \subset \mathbb{R}^n$, ґратка визначається як множина всіх їхніх цілочисельних лінійних комбінацій:
+...</p>
+  </div>
+  <footer class="entry-footer">
+
+<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>5 хвилин</span></footer>
+  <a class="entry-link" aria-label="post link to Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV" href="http://localhost:1313/posts/gpv-and-parallelepiped/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
     <h2 class="entry-hint-parent">Перевірка формул і коду
     </h2>
   </header>
@@ -162,7 +179,7 @@ $$\mathbf{s} = (s_1, s_2) \in \mathcal{R}_q^2, \quad s_1 &#43; s_2 h \equiv c \p
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">Криптографія та безпека</a></span> · 
+        <span>&copy; 2026 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
 
     
     

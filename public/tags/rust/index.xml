@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Rust on Сучасна криптографія та безпека</title>
+    <link>http://localhost:1313/tags/rust/</link>
+    <description>Recent content in Rust on Сучасна криптографія та безпека</description>
+    <generator>Hugo</generator>
+    <language>uk-UA</language>
+    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/rust/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV</title>
+      <link>http://localhost:1313/posts/gpv-and-parallelepiped/</link>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/posts/gpv-and-parallelepiped/</guid>
+      <description>&lt;p&gt;У постквантовій криптографії на ґратках є одна підступна річ: на папері схема цифрового підпису може виглядати елегантно й математично бездоганно, але одна «неправильна» геометрична деталь у способі округлення повністю знищує її безпеку.&lt;/p&gt;
+&lt;p&gt;У цій статті розберемося на пальцях та на 2D-прикладах із кодом на Rust, чому наївні підписи на ґратках «зливають» приватний ключ через звичайну статистику, і навіщо криптографи вигадали складні алгоритми семплювання з дискретного гауссіана (фреймворк GPV).&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;базові-поняття-ґратка-базис-і-складна-задача&#34;&gt;Базові поняття: ґратка, базис і складна задача&lt;/h2&gt;
+&lt;p&gt;Якщо звичайний векторний простір $\mathbb{R}^n$ — це суцільна безперервна площина або простір, то &lt;strong&gt;ґратка&lt;/strong&gt; $\mathcal{L}$ — це регулярна дискретна сітка точок у ньому. Формально, маючи набір лінійно незалежних базисних векторів $B = \{\mathbf{b}_1, \dots, \mathbf{b}_n\} \subset \mathbb{R}^n$, ґратка визначається як множина всіх їхніх &lt;strong&gt;цілочисельних&lt;/strong&gt; лінійних комбінацій:&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

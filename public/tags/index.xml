@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>Tags on Криптографія та безпека</title>
+    <title>Tags on Сучасна криптографія та безпека</title>
     <link>http://localhost:1313/tags/</link>
-    <description>Recent content in Tags on Криптографія та безпека</description>
+    <description>Recent content in Tags on Сучасна криптографія та безпека</description>
     <generator>Hugo</generator>
     <language>uk-UA</language>
     <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="http://localhost:1313/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Cryptanalysis</title>
+      <link>http://localhost:1313/tags/cryptanalysis/</link>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/cryptanalysis/</guid>
+      <description></description>
+    </item>
     <item>
       <title>Falcon</title>
       <link>http://localhost:1313/tags/falcon/</link>
@@ -16,10 +23,31 @@
       <description></description>
     </item>
     <item>
+      <title>Gpv</title>
+      <link>http://localhost:1313/tags/gpv/</link>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/gpv/</guid>
+      <description></description>
+    </item>
+    <item>
       <title>Lattice</title>
       <link>http://localhost:1313/tags/lattice/</link>
       <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
       <guid>http://localhost:1313/tags/lattice/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lattice-Crypto</title>
+      <link>http://localhost:1313/tags/lattice-crypto/</link>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/lattice-crypto/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rust</title>
+      <link>http://localhost:1313/tags/rust/</link>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/rust/</guid>
       <description></description>
     </item>
   </channel>

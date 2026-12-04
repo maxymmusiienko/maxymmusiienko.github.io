@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="robots" content="noindex, nofollow">
-<title>Криптографія та безпека</title>
+<title>Сучасна криптографія та безпека</title>
 
 <meta name="description" content="">
 <meta name="author" content="">
@@ -91,7 +91,7 @@
     <header class="header">
     <nav class="header-nav">
         <div class="logo">
-            <a href="http://localhost:1313/" accesskey="h" title="Криптографія та безпека (Alt + H)">Криптографія та безпека</a>
+            <a href="http://localhost:1313/" accesskey="h" title="Сучасна криптографія та безпека (Alt + H)">Сучасна криптографія та безпека</a>
             <div class="logo-switches">
                 <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
                     <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
@@ -141,25 +141,60 @@
     </nav>
 </header>
 <main class="main"> 
+<article class="first-entry home-info">
+    <header class="entry-header">
+        <h1>Привіт, я Максим</h1>
+    </header>
+    <div class="entry-content md-content">
+        
+        <p>Ентузіаст та дослідник у галузі криптографії. У цьому блозі розбираю актуальні теми сучасної криптографії та ділюся райтапами до CTF-змагань, у яких брав участь.</p>
 
-<article class="first-entry"> 
+    </div>
+    <footer class="entry-footer">
+        <div class="social-icons" >
+    <a href="https://github.com/maxymmusiienko" target="_blank" rel="noopener noreferrer me"
+        title="Github">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path
+        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+    </path>
+</svg>
+    </a>
+    <a href="https://www.instagram.com/wmmsink/" target="_blank" rel="noopener noreferrer me"
+        title="Instagram">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+    <line x1="17.5" y1="6.5" x2="17.5" y2="6.5"></line>
+</svg>
+    </a>
+</div>
+
+    </footer>
+</article>
+
+<article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">Перевірка формул і коду
+    <h2 class="entry-hint-parent">Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV
     </h2>
   </header>
   <div class="entry-content">
-    <p>Перевіряємо рендеринг кільця поліномів $\mathcal{R}_q = \mathbb{Z}_q[X]/(X^n &#43; 1)$:
-$$\mathbf{s} = (s_1, s_2) \in \mathcal{R}_q^2, \quad s_1 &#43; s_2 h \equiv c \pmod{q}$$ def norm_sq(v): return sum(x * x for x in v) </p>
+    <p>У постквантовій криптографії на ґратках є одна підступна річ: на папері схема цифрового підпису може виглядати елегантно й математично бездоганно, але одна «неправильна» геометрична деталь у способі округлення повністю знищує її безпеку.
+У цій статті розберемося на пальцях та на 2D-прикладах із кодом на Rust, чому наївні підписи на ґратках «зливають» приватний ключ через звичайну статистику, і навіщо криптографи вигадали складні алгоритми семплювання з дискретного гауссіана (фреймворк GPV).
+Базові поняття: ґратка, базис і складна задача Якщо звичайний векторний простір $\mathbb{R}^n$ — це суцільна безперервна площина або простір, то ґратка $\mathcal{L}$ — це регулярна дискретна сітка точок у ньому. Формально, маючи набір лінійно незалежних базисних векторів $B = \{\mathbf{b}_1, \dots, \mathbf{b}_n\} \subset \mathbb{R}^n$, ґратка визначається як множина всіх їхніх цілочисельних лінійних комбінацій:
+...</p>
   </div>
   <footer class="entry-footer">
 
-<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>1 хвилина</span></footer>
-  <a class="entry-link" aria-label="post link to Перевірка формул і коду" href="http://localhost:1313/posts/test-post/"></a>
+<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>7 хвилин</span></footer>
+  <a class="entry-link" aria-label="post link to Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV" href="http://localhost:1313/posts/gpv-and-parallelepiped/"></a>
 </article>
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">Криптографія та безпека</a></span> · 
+        <span>&copy; 2026 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
 
     
     

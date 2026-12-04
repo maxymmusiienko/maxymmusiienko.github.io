@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>Криптографія та безпека</title>
+    <title>Сучасна криптографія та безпека</title>
     <link>http://localhost:1313/</link>
-    <description>Recent content on Криптографія та безпека</description>
+    <description>Recent content on Сучасна криптографія та безпека</description>
     <generator>Hugo</generator>
     <language>uk-UA</language>
     <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="http://localhost:1313/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Перевірка формул і коду</title>
-      <link>http://localhost:1313/posts/test-post/</link>
+      <title>Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV</title>
+      <link>http://localhost:1313/posts/gpv-and-parallelepiped/</link>
       <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
-      <guid>http://localhost:1313/posts/test-post/</guid>
-      <description>&lt;p&gt;Перевіряємо рендеринг кільця поліномів $\mathcal{R}_q = \mathbb{Z}_q[X]/(X^n + 1)$:&lt;/p&gt;
-$$\mathbf{s} = (s_1, s_2) \in \mathcal{R}_q^2, \quad s_1 + s_2 h \equiv c \pmod{q}$$&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-python&#34; data-lang=&#34;python&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#66d9ef&#34;&gt;def&lt;/span&gt; &lt;span style=&#34;color:#a6e22e&#34;&gt;norm_sq&lt;/span&gt;(v):
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#66d9ef&#34;&gt;return&lt;/span&gt; sum(x &lt;span style=&#34;color:#f92672&#34;&gt;*&lt;/span&gt; x &lt;span style=&#34;color:#66d9ef&#34;&gt;for&lt;/span&gt; x &lt;span style=&#34;color:#f92672&#34;&gt;in&lt;/span&gt; v)
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;</description>
+      <guid>http://localhost:1313/posts/gpv-and-parallelepiped/</guid>
+      <description>&lt;p&gt;У постквантовій криптографії на ґратках є одна підступна річ: на папері схема цифрового підпису може виглядати елегантно й математично бездоганно, але одна «неправильна» геометрична деталь у способі округлення повністю знищує її безпеку.&lt;/p&gt;
+&lt;p&gt;У цій статті розберемося на пальцях та на 2D-прикладах із кодом на Rust, чому наївні підписи на ґратках «зливають» приватний ключ через звичайну статистику, і навіщо криптографи вигадали складні алгоритми семплювання з дискретного гауссіана (фреймворк GPV).&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;базові-поняття-ґратка-базис-і-складна-задача&#34;&gt;Базові поняття: ґратка, базис і складна задача&lt;/h2&gt;
+&lt;p&gt;Якщо звичайний векторний простір $\mathbb{R}^n$ — це суцільна безперервна площина або простір, то &lt;strong&gt;ґратка&lt;/strong&gt; $\mathcal{L}$ — це регулярна дискретна сітка точок у ньому. Формально, маючи набір лінійно незалежних базисних векторів $B = \{\mathbf{b}_1, \dots, \mathbf{b}_n\} \subset \mathbb{R}^n$, ґратка визначається як множина всіх їхніх &lt;strong&gt;цілочисельних&lt;/strong&gt; лінійних комбінацій:&lt;/p&gt;</description>
     </item>
   </channel>
 </rss>
