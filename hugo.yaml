@@ -1,0 +1,59 @@
+baseURL: "https://maxymmusiienko.github.io/"
+theme: "PaperMod"
+defaultContentLanguage: "uk"
+defaultContentLanguageInSubdir: false
+
+languages:
+  uk:
+    languageName: "UA"
+    languageCode: "uk-UA"
+    weight: 1
+    title: "Криптографія та безпека"
+    menu:
+      main:
+        - name: "Статті"
+          url: "/posts/"
+          weight: 10
+        - name: "Теги"
+          url: "/tags/"
+          weight: 20
+        - name: "Про автора"
+          url: "/about/"
+          weight: 30
+
+  en:
+    languageName: "EN"
+    languageCode: "en-US"
+    weight: 2
+    title: "Cryptography & Security"
+    menu:
+      main:
+        - name: "Posts"
+          url: "/en/posts/"
+          weight: 10
+        - name: "Tags"
+          url: "/en/tags/"
+          weight: 20
+        - name: "About"
+          url: "/en/about/"
+          weight: 30
+
+markup:
+  goldmark:
+    extensions:
+      passthrough:
+        delimiters:
+          block:
+            - ['\[', '\]']
+            - ['$$', '$$']
+          inline:
+            - ['\(', '\)']
+            - ['$', '$']
+        enable: true
+
+params:
+  math: true
+  defaultTheme: "auto"
+  ShowReadingTime: true
+  ShowCodeCopyButtons: true
+  ShowPostNavLinks: true
