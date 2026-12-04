@@ -8,7 +8,12 @@ languages:
     languageName: "UA"
     languageCode: "uk-UA"
     weight: 1
-    title: "Криптографія та безпека"
+    title: "Сучасна криптографія та безпека"
+    params:
+        homeInfoParams:
+        Title: "Привіт, я Максим"
+        Content: >
+          Ентузіаст та дослідник у галузі криптографії. У цьому блозі розбираю актуальні теми сучасної криптографії та ділюся райтапами до CTF-змагань в яких брав участь.
     menu:
       main:
         - name: "Статті"
@@ -26,6 +31,12 @@ languages:
     languageCode: "en-US"
     weight: 2
     title: "Cryptography & Security"
+    params:
+      homeInfoParams:
+        Title: "Hi, I'm Maksym"
+        Content: >
+          Cryptography enthusiast & researcher. Here I write intuitive breakdowns of modern
+          cryptography, and CTF write-ups.
     menu:
       main:
         - name: "Posts"
@@ -55,5 +66,12 @@ params:
   math: true
   defaultTheme: "auto"
   ShowReadingTime: true
+  ShowCodeCopyButtons: true
+  ShowPostNavLinks: true
+  socialIcons:
+    - name: github
+      url: "https://github.com/maxymmusiienko"
+    - name: instagram
+      url: "https://www.instagram.com/wmmsink/"
   ShowCodeCopyButtons: true
   ShowPostNavLinks: true
