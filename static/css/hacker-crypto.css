@@ -1,0 +1,175 @@
+/* =========================================================
+   1. СВІТЛА ТЕМА: Біло — світло-червоні тони (Red Team / Lab)
+   ========================================================= */
+:root {
+    --theme: #fcfafa !important;
+    --entry: #ffffff !important;
+    --primary: #1f1415 !important;
+    --secondary: #7a4b4f !important;
+    --tertiary: #f7e6e8 !important;
+    --content: #2b1d1e !important;
+    --code-block-bg: #1e1617 !important;
+    --code-bg: #f9ecee !important;
+    --border: #f0d1d4 !important;
+    --accent: #e63946;
+    --accent-glow: rgba(230, 57, 70, 0.35);
+    --accent-tint: rgba(230, 57, 70, 0.08);
+}
+
+/* =========================================================
+   2. ТЕМНА ТЕМА: Чорно — неоново-зелені тони (Matrix)
+   ========================================================= */
+html.dark,
+body.dark,
+html[data-theme="dark"],
+body[data-theme="dark"],
+html.hacker-dark {
+    --theme: #070a07 !important;
+    --entry: #0c120c !important;
+    --primary: #d6f5d6 !important;
+    --secondary: #76a876 !important;
+    --tertiary: #122112 !important;
+    --content: #c8ebc8 !important;
+    --code-block-bg: #040704 !important;
+    --code-bg: #0f1a0f !important;
+    --border: #193819 !important;
+    --accent: #00ff41;
+    --accent-glow: rgba(0, 255, 65, 0.85);
+    --accent-tint: rgba(0, 255, 65, 0.07);
+}
+
+body {
+    background-color: var(--theme) !important;
+    color: var(--content) !important;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Іконки сонця/місяця в кнопці #theme-toggle */
+html.hacker-dark #moon,
+body.dark #moon {
+    display: none !important;
+}
+
+html.hacker-dark #sun,
+body.dark #sun {
+    display: inline !important;
+}
+
+html:not(.hacker-dark):not(.dark) #sun {
+    display: none !important;
+}
+
+html:not(.hacker-dark):not(.dark) #moon {
+    display: inline !important;
+}
+
+/* =========================================================
+   3. КАРТКИ, ПОСИЛАННЯ ТА КНОПКА ПЕРЕМИКАННЯ ТЕМИ
+   ========================================================= */
+.post-entry {
+    background-color: var(--entry) !important;
+    border: 1px solid var(--border) !important;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.post-entry:hover {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 18px var(--accent-tint);
+}
+
+a:hover, .menu a:hover, .logo a:hover, #theme-toggle:hover {
+    color: var(--accent) !important;
+}
+
+#theme-toggle {
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 20;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+#theme-toggle:hover {
+    transform: scale(1.12);
+}
+
+/* =========================================================
+   4. БІЧНІ ПАНЕЛІ З ШИФРОТЕКСТОМ
+   ========================================================= */
+.crypto-side-panel {
+    position: fixed;
+    top: 75px;
+    bottom: 20px;
+    width: calc((100vw - 840px) / 2);
+    overflow: hidden;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    pointer-events: none;
+    user-select: none;
+}
+
+.crypto-side-panel.left {
+    left: 0;
+    mask-image: linear-gradient(to right, rgba(0,0,0,0.9) 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.9) 70%, transparent 100%);
+}
+
+.crypto-side-panel.right {
+    right: 0;
+    mask-image: linear-gradient(to left, rgba(0,0,0,0.9) 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.9) 70%, transparent 100%);
+}
+
+.crypto-stream-row {
+    pointer-events: auto;
+    white-space: nowrap;
+    font-family: "JetBrains Mono", "Fira Code", monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    opacity: 0.36;
+    cursor: crosshair;
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition: opacity 0.2s ease, text-shadow 0.2s ease, background-color 0.2s ease, color 0.25s ease;
+    will-change: transform;
+}
+
+html.hacker-dark .crypto-stream-row,
+body.dark .crypto-stream-row {
+    opacity: 0.28;
+}
+
+.crypto-stream-row:hover {
+    opacity: 1 !important;
+    background-color: var(--accent-tint);
+    text-shadow: 0 0 8px var(--accent-glow);
+    animation-play-state: paused !important;
+    z-index: 10;
+}
+
+.crypto-stream-row.move-left {
+    animation: drift-left var(--dur, 24s) linear infinite;
+}
+
+.crypto-stream-row.move-right {
+    animation: drift-right var(--dur, 24s) linear infinite;
+}
+
+@keyframes drift-left {
+    0%   { transform: translate3d(35%, 0, 0); }
+    100% { transform: translate3d(-115%, 0, 0); }
+}
+
+@keyframes drift-right {
+    0%   { transform: translate3d(-115%, 0, 0); }
+    100% { transform: translate3d(35%, 0, 0); }
+}
+
+@media (max-width: 1240px) {
+    .crypto-side-panel {
+        display: none;
+    }
+}
