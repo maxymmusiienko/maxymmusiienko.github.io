@@ -1,36 +1,3 @@
-// 1. Застосовуємо тему миттєво до рендеру
-function applyHackerTheme(isDark) {
-    document.documentElement.classList.toggle("hacker-dark", isDark);
-    document.documentElement.classList.toggle("dark", isDark);
-    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    if (document.body) {
-        document.body.classList.toggle("dark", isDark);
-    }
-}
-
-(function initHackerTheme() {
-    const saved = localStorage.getItem("pref-theme");
-    applyHackerTheme(saved !== "light");
-})();
-
-document.addEventListener("DOMContentLoaded", () => {
-    const saved = localStorage.getItem("pref-theme");
-    applyHackerTheme(saved !== "light");
-});
-
-// 2. Перехоплюємо клік по кнопці у фазі capture (не залежить від порядку завантаження скриптів)
-document.addEventListener("click", (e) => {
-    const btn = e.target.closest("#theme-toggle");
-    if (!btn) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const nowDark = !document.documentElement.classList.contains("hacker-dark");
-    applyHackerTheme(nowDark);
-    localStorage.setItem("pref-theme", nowDark ? "dark" : "light");
-}, true);
-
 document.addEventListener("DOMContentLoaded", () => {
     const FLAGS = [
         "mksshk{w3lc0me_t0_my_cr4pt0bl0g}",
@@ -42,8 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "mksshk{s33_th3_h1dd3n_l4tt1c3}",
         "mksshk{sh0rt_v3ct0rs_br34k_sch3m3s}",
         "mksshk{sm4ll_exp0n3nt_n0_m0dul0}",
-        "mksshk{knu_x_univaq_r34lm4ths}",
-        "mksshk{fft_0r_ntt}"
+        "mksshk{knu_x_univaq_r34lm4ths}"
     ];
 
     const CIPHER_CHARS = "0123456789abcdefABCDEF+/=^~#%";

@@ -1,29 +1,22 @@
-/* =========================================================
-   1. СВІТЛА ТЕМА: Біло — світло-червоні тони (Red Team / Lab)
-   ========================================================= */
+/* Світла тема (біло-смарагдова) */
 :root {
-    --theme: #fcfafa !important;
+    --theme: #f7fbf8 !important;
     --entry: #ffffff !important;
-    --primary: #1f1415 !important;
-    --secondary: #7a4b4f !important;
-    --tertiary: #f7e6e8 !important;
-    --content: #2b1d1e !important;
-    --code-block-bg: #1e1617 !important;
-    --code-bg: #f9ecee !important;
-    --border: #f0d1d4 !important;
-    --accent: #e63946;
-    --accent-glow: rgba(230, 57, 70, 0.35);
-    --accent-tint: rgba(230, 57, 70, 0.08);
+    --primary: #112217 !important;
+    --secondary: #436e53 !important;
+    --tertiary: #e6f4ea !important;
+    --content: #1c3324 !important;
+    --code-block-bg: #0f1c14 !important;
+    --code-bg: #eaf6ee !important;
+    --border: #cce3d3 !important;
+    --accent: #15803d;
+    --accent-glow: rgba(21, 128, 61, 0.32);
+    --accent-tint: rgba(21, 128, 61, 0.09);
 }
 
-/* =========================================================
-   2. ТЕМНА ТЕМА: Чорно — неоново-зелені тони (Matrix)
-   ========================================================= */
-html.dark,
+/* Темна тема (чорно-зелена Matrix) — працює зі штатними класами PaperMod */
 body.dark,
-html[data-theme="dark"],
-body[data-theme="dark"],
-html.hacker-dark {
+:root[data-theme="dark"] {
     --theme: #070a07 !important;
     --entry: #0c120c !important;
     --primary: #d6f5d6 !important;
@@ -38,38 +31,9 @@ html.hacker-dark {
     --accent-tint: rgba(0, 255, 65, 0.07);
 }
 
-body {
-    background-color: var(--theme) !important;
-    color: var(--content) !important;
-    transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-/* Іконки сонця/місяця в кнопці #theme-toggle */
-html.hacker-dark #moon,
-body.dark #moon {
-    display: none !important;
-}
-
-html.hacker-dark #sun,
-body.dark #sun {
-    display: inline !important;
-}
-
-html:not(.hacker-dark):not(.dark) #sun {
-    display: none !important;
-}
-
-html:not(.hacker-dark):not(.dark) #moon {
-    display: inline !important;
-}
-
-/* =========================================================
-   3. КАРТКИ, ПОСИЛАННЯ ТА КНОПКА ПЕРЕМИКАННЯ ТЕМИ
-   ========================================================= */
 .post-entry {
-    background-color: var(--entry) !important;
     border: 1px solid var(--border) !important;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .post-entry:hover {
@@ -77,25 +41,11 @@ html:not(.hacker-dark):not(.dark) #moon {
     box-shadow: 0 0 18px var(--accent-tint);
 }
 
-a:hover, .menu a:hover, .logo a:hover, #theme-toggle:hover {
+a:hover, .menu a:hover, .logo a:hover {
     color: var(--accent) !important;
 }
 
-#theme-toggle {
-    cursor: pointer !important;
-    pointer-events: auto !important;
-    position: relative;
-    z-index: 20;
-    transition: color 0.2s ease, transform 0.2s ease;
-}
-
-#theme-toggle:hover {
-    transform: scale(1.12);
-}
-
-/* =========================================================
-   4. БІЧНІ ПАНЕЛІ З ШИФРОТЕКСТОМ
-   ========================================================= */
+/* Бічні панелі з шифротекстом */
 .crypto-side-panel {
     position: fixed;
     top: 75px;
@@ -129,16 +79,16 @@ a:hover, .menu a:hover, .logo a:hover, #theme-toggle:hover {
     font-size: 13px;
     letter-spacing: 1px;
     color: var(--accent);
-    opacity: 0.36;
+    opacity: 0.34;
     cursor: crosshair;
     padding: 6px 10px;
     border-radius: 4px;
-    transition: opacity 0.2s ease, text-shadow 0.2s ease, background-color 0.2s ease, color 0.25s ease;
+    transition: opacity 0.2s ease, text-shadow 0.2s ease, background-color 0.2s ease;
     will-change: transform;
 }
 
-html.hacker-dark .crypto-stream-row,
-body.dark .crypto-stream-row {
+body.dark .crypto-stream-row,
+:root[data-theme="dark"] .crypto-stream-row {
     opacity: 0.28;
 }
 
