@@ -74,3 +74,7 @@ params:
       url: "https://github.com/maxymmusiienko"
     - name: instagram
       url: "https://www.instagram.com/wmmsink/"
+    - name: email
+      url: "mailto:maxymvm@gmail.com"
+    - name: ctftime
+      url: "https://ctftime.org/team/454983"
