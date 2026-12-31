@@ -1,7 +1,7 @@
 ---
 title: "Why Cryptography Needs the Discrete Gaussian: From the Parallelepiped Attack to the GPV Framework"
 date: 2026-12-04
-tags: ["lattice-crypto", "gpv", "cryptanalysis", "rust", "falcon"]
+tags: ["lattice", "gpv", "cryptanalysis", "rust", "falcon", "cryptography"]
 math: true
 ---
 
@@ -151,3 +151,7 @@ Of course, this mathematical security comes at the cost of speed. Sequential Gra
 That is why modern standards like [FALCON](https://falcon-sign.info/) layer another piece of engineering magic on top of the GPV idea—**Fast Fourier Sampling (FF sampling)**, which exploits the structure of cyclotomic rings and the Fast Fourier Transform to reduce the sampling complexity to $O(n \log n)$. We will explore how FF sampling works under the hood in one of the upcoming posts.
 
 The main takeaway is simple: complex probabilistic constructions in modern cryptography do not exist because mathematicians love overcomplicating things, but because without them, even the most rock-solid problem on paper falls apart at the very first statistical plot.
+
+---
+
+The full simulation and plotting code is available on GitHub: [before_gpv_attacks_simulations](https://github.com/maxymmusiienko/before_gpv_attacks_simulations).
