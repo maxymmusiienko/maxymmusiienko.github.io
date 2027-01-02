@@ -3,7 +3,7 @@ title: "Конструюємо свій ZKP та розбираємось в MPC
 date: 2026-12-30
 tags: ["zkp", "mpc-in-the-head", "zkboo", "rust", "cryptography"]
 math: true
-draft: true
+draft: false
 ---
 
 > **З будь-якої задачі класу NP можна побудувати доведення з нульовим розголошенням (ZKP).**
