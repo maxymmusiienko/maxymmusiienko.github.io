@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="uk" dir="auto" data-theme="auto">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Конструюємо свій ZKP та розбираємось в MPC-in-the-Head | Сучасна криптографія та безпека</title>
+<meta name="keywords" content="zkp, mpc-in-the-head, zkboo, rust, cryptography">
+<meta name="description" content="
+З будь-якої задачі класу NP можна побудувати доведення з нульовим розголошенням (ZKP).
+
+У 1986 році (повна журнальна версія вийшла у 1991-му) Одед Голдрейх, Сільвіо Мікалі та Аві Відгерсон довели фундаментальну теорему в роботі Proofs that Yield Nothing But Their Validity, or All Languages in NP Have Zero-Knowledge Proof Systems:
+
+&ldquo;Assuming the existence of secure encryption functions, every language in NP has a zero-knowledge proof system.&rdquo;
+(«За умови існування надійних схем шифрування, кожна мова в класі NP має систему доведення з нульовим розголошенням.»)
+">
+<meta name="author" content="">
+<link rel="canonical" href="http://localhost:1313/posts/zkp-mpc-in-the-head/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.68e6a86280b3f6bdd5c6af2f23dea1007fc022597d78d46786b8d0385b064f9f.css" integrity="sha256-aOaoYoCz9r3Vxq8vI96hAH/AIll9eNRnhrjQOFsGT58=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://localhost:1313/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="http://localhost:1313/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://localhost:1313/apple-touch-icon.png">
+<link rel="mask-icon" href="http://localhost:1313/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="uk" href="http://localhost:1313/posts/zkp-mpc-in-the-head/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
+
+
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://localhost:1313/" accesskey="h" title="Сучасна криптографія та безпека (Alt + H)">Сучасна криптографія та безпека</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="http://localhost:1313/en/" title="EN"
+                                aria-label="EN">En</a>
+                        </li>
+                    </ul>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://localhost:1313/posts/" title="Статті">
+                    <span>Статті</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/" title="Теги">
+                    <span>Теги</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/about/" title="Про автора">
+                    <span>Про автора</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Конструюємо свій ZKP та розбираємось в MPC-in-the-Head
+      <span class="entry-hint" title="Draft">
+        <svg xmlns="http://www.w3.org/2000/svg" height="35" viewBox="0 -960 960 960" fill="currentColor">
+          <path
+            d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
+        </svg>
+      </span>
+    </h1>
+    <div class="post-meta">
+
+<span title='2026-12-30T00:00:00+00:00'>30 грудня 2026 р.</span>&nbsp;·&nbsp;<span>13 хвилин</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>З будь-якої задачі класу NP можна побудувати доведення з нульовим розголошенням (ZKP).</strong></p>
+</blockquote>
+<p>У 1986 році (повна журнальна версія вийшла у 1991-му) Одед Голдрейх, Сільвіо Мікалі та Аві Відгерсон довели фундаментальну теорему в роботі <a href="https://dl.acm.org/doi/10.1145/116825.116852"><em>Proofs that Yield Nothing But Their Validity, or All Languages in NP Have Zero-Knowledge Proof Systems</em></a>:</p>
+<blockquote>
+<p><em>&ldquo;Assuming the existence of secure encryption functions, every language in NP has a zero-knowledge proof system.&rdquo;</em></p>
+<p><em>(«За умови існування надійних схем шифрування, кожна мова в класі NP має систему доведення з нульовим розголошенням.»)</em></p>
+</blockquote>
+<p>На практиці це означає просту річ: якщо ми вміємо <strong>швидко перевірити</strong> відповідь на задачу (тобто задача лежить у класі NP), то ми можемо довести, що <strong>знаємо цю відповідь, не розкривши про неї жодного біта інформації</strong>.</p>
+<p>А в 2007 році Юваль Ішай, Еял Кушилевіц, Рафаель Островські та Аміт Сахай (IKOS) запропонували елегантний спосіб перетворювати довільні обчислення на ZKP — парадигму <strong>MPC-in-the-Head</strong> (<a href="https://dl.acm.org/doi/10.1145/1250790.1250794"><em>Zero-Knowledge from Secure Multiparty Computation</em></a>). Пізніше її довели до практичної форми автори <strong>ZKBoo</strong>, і саме за цим підходом ми сьогодні з нуля зберемо власний ZKP на Rust.</p>
+<hr>
+<h2 id="задача-exact-cover-точне-покриття">Задача Exact Cover (Точне покриття)<a hidden class="anchor" aria-hidden="true" href="#задача-exact-cover-точне-покриття">#</a></h2>
+<p>Візьмемо класичну NP-complete задачу <strong>Exact Cover</strong>. Цей вибір зумовлений тим, що задача проста для розуміння і це чудово лягає на мету цієї статті.</p>
+<h3 id="формальне-визначення">Формальне визначення<a hidden class="anchor" aria-hidden="true" href="#формальне-визначення">#</a></h3>
+<p>Дано:</p>
+<ul>
+<li>Універсум елементів(повний набір елементів множини) $U = \{1, 2, \dots, n\}$;</li>
+<li>Колекція підмножин $S_1, S_2, \dots, S_m \subseteq U$.</li>
+</ul>
+<p>Потрібно вибрати таку підмножину індексів $I \subseteq \{1, \dots, m\}$, щоб <strong>кожен елемент</strong> з $U$ зустрівся <strong>рівно один раз</strong>.</p>
+<p>У матричній формі все ще простіше. Запишемо бінарну матрицю $M \in \{0, 1\}^{m \times n}$, де $M_{r, c} = 1$, якщо підмножина $S_r$ містить елемент $c$. Тоді розв&rsquo;язок — це бінарний вектор $\mathbf{x} \in \{0, 1\}^m$, який задовольняє дві умови:</p>
+<ol>
+<li><strong>Точне покриття стовпців (лінійна умова):</strong>
+
+$$\sum_{r=1}^{m} M_{r, c} \cdot x_r = 1 \quad \text{для кожного стовпця } c \in \{1, \dots, n\}$$</li>
+<li><strong>Бінарність вибору (нелінійна умова):</strong>
+
+$$x_r \cdot (x_r - 1) = 0 \quad \text{для кожного рядка } r \in \{1, \dots, m\}$$</li>
+</ol>
+<hr>
+<h3 id="інтерактивний-приклад-">Інтерактивний приклад ($4 \times 3$)<a hidden class="anchor" aria-hidden="true" href="#інтерактивний-приклад-">#</a></h3>
+<p>Спробуйте самостійно знайти точне покриття для універсуму $\{A, B, C\}$:</p>
+<div class="ec-inline" id="exact-cover-demo">
+  <p class="ec-hint">Клікай на рядки матриці, щоб закреслити (обрати) їх — кожен стовпець має отримати рівно одну <code>1</code>.</p>
+
+  <div class="ec-matrix-wrap">
+    <div class="ec-labels">
+      <div class="ec-label-item" data-row="0">S₀</div>
+      <div class="ec-label-item" data-row="1">S₁</div>
+      <div class="ec-label-item" data-row="2">S₂</div>
+      <div class="ec-label-item" data-row="3">S₃</div>
+    </div>
+
+    <div class="ec-matrix">
+      <div class="ec-col-headers">
+        <span>A</span><span>B</span><span>C</span>
+      </div>
+      <div class="ec-bracket-box">
+        <svg class="ec-paren left" viewBox="0 0 18 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M16 4 C2 38, 2 122, 16 156" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <div class="ec-rows">
+          <div class="ec-row" data-row="0" data-vals="1,1,0">
+            <span>1</span><span>1</span><span>0</span>
+          </div>
+          <div class="ec-row" data-row="1" data-vals="0,1,1">
+            <span>0</span><span>1</span><span>1</span>
+          </div>
+          <div class="ec-row" data-row="2" data-vals="1,0,0">
+            <span>1</span><span>0</span><span>0</span>
+          </div>
+          <div class="ec-row" data-row="3" data-vals="0,0,1">
+            <span>0</span><span>0</span><span>1</span>
+          </div>
+        </div>
+
+        <svg class="ec-paren right" viewBox="0 0 18 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 4 C16 38, 16 122, 2 156" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="ec-sums">
+    <span class="ec-sums-label">Сума:</span>
+    <div class="ec-sum-vals">
+      <span id="ec-sum-0" class="ec-cell-zero">0</span>
+      <span id="ec-sum-1" class="ec-cell-zero">0</span>
+      <span id="ec-sum-2" class="ec-cell-zero">0</span>
+    </div>
+  </div>
+
+  <div class="ec-status" id="ec-status">Вектор x = [0, 0, 0, 0] — ще не всі стовпці покриті</div>
+</div>
+
+<style>
+.ec-inline {
+  margin: 22px 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+}
+.ec-hint {
+  font-size: 14px;
+  color: var(--secondary);
+  margin: 0 0 14px 0;
+}
+.ec-matrix-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.ec-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+.ec-label-item {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.ec-label-item.selected {
+  color: var(--accent);
+}
+.ec-matrix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ec-col-headers {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+.ec-bracket-box {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.ec-paren {
+  width: 16px;
+  height: auto;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.ec-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+}
+.ec-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  height: 36px;
+  align-items: center;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  user-select: none;
+}
+.ec-row:hover {
+  background-color: var(--accent-tint);
+}
+.ec-row::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s ease;
+  pointer-events: none;
+}
+.ec-row.selected {
+  color: var(--accent);
+}
+.ec-row.selected::after {
+  transform: scaleX(1);
+}
+.ec-sums {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ec-sums-label {
+  color: var(--secondary);
+}
+.ec-sum-vals {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  text-align: center;
+  padding: 0 20px;
+  font-variant-numeric: tabular-nums;
+}
+.ec-cell-zero { color: var(--secondary); }
+.ec-cell-ok { color: #16a34a; }
+.ec-cell-err { color: #e63946; }
+.ec-status {
+  font-size: 14px;
+  text-align: center;
+  color: var(--secondary);
+  margin-top: 4px;
+}
+.ec-status.valid {
+  color: var(--accent);
+  font-weight: 600;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const widget = document.getElementById("exact-cover-demo");
+  if (!widget) return;
+
+  const rows = Array.from(widget.querySelectorAll(".ec-row"));
+  const labels = Array.from(widget.querySelectorAll(".ec-label-item"));
+  const sumCells = [0, 1, 2].map(i => document.getElementById(`ec-sum-${i}`)); const statusEl = document.getElementById("ec-status"); const x = [0, 0, 0, 0];  function update() { const sums = [0, 0, 0]; rows.forEach((row, rIdx) => { const vals = row.dataset.vals.split(",").map(Number); const isSelected = x[rIdx] === 1; row.classList.toggle("selected", isSelected); labels[rIdx].classList.toggle("selected", isSelected); if (isSelected) { vals.forEach((v, cIdx) => { sums[cIdx] += v; }); } });  sums.forEach((s, cIdx) => { const cell = sumCells[cIdx]; cell.textContent = s; cell.className = s === 1 ? "ec-cell-ok" : (s > 1 ? "ec-cell-err" : "ec-cell-zero"); });  const isValid = sums.every(s => s === 1); const hasCollision = sums.some(s => s > 1); statusEl.classList.toggle("valid", isValid);  if (isValid) { statusEl.textContent = `Вектор x = [${x.join(", ")}] — Valid Exact Cover!`;
+    } else if (hasCollision) {
+      statusEl.textContent = `Вектор x = [${x.join(", ")}] — є перекриття (сума > 1)`; } else { statusEl.textContent = `Вектор x = [${x.join(", ")}] — ще не всі стовпці покриті`;
+    }
+  }
+
+  function toggleRow(rIdx) {
+    x[rIdx] = x[rIdx] === 1 ? 0 : 1;
+    update();
+  }
+
+  rows.forEach((row, rIdx) => row.addEventListener("click", () => toggleRow(rIdx)));
+  labels.forEach((lbl, rIdx) => lbl.addEventListener("click", () => toggleRow(rIdx)));
+});
+</script>
+
+<ul>
+<li>Спроба взяти $S_0$ і $S_1$ дає суму <code>[1, 2, 1]</code> — <strong>не підходить</strong> (елемент $B$ покрито двічі).</li>
+<li>Спроба взяти $S_0$ і $S_3$ (вектор $\mathbf{x} = [1, 0, 0, 1]$) дає суму <code>[1, 1, 1]</code> — <strong>валідний Exact Cover</strong>.</li>
+</ul>
+<hr>
+<h2 id="протокол-mpc-in-the-head">Протокол MPC-in-the-Head<a hidden class="anchor" aria-hidden="true" href="#протокол-mpc-in-the-head">#</a></h2>
+<p>У <strong>багатосторонніх обчисленнях (MPC)</strong> кілька реальних учасників (наприклад, $P_0, P_1, P_2$) спільно обчислюють функцію від своїх приватних входів, не розкриваючи їх одне одному. Ідея <strong>MPC-in-the-Head</strong> полягає в тому, що <strong>Prover сам у себе «в голові» симулює роботу трьох віртуальних гравців</strong>, записує всі дії, входи та випадкові маски кожного з них у окремий лог — <strong>view</strong>, — а потім комітить обчислення, зазвичай через хеш-функцію.</p>
+<p>Далі <strong>Verifier</strong> навмання обирає <strong>двох із трьох</strong> гравців і просить відкрити їхні <code>view</code>. Оскільки Verifier бачить лише 2 частки з 3, він не може відновити секрет. Але він може перевірити, що ці двоє гравців поводилися чесно й узгоджено між собою.</p>
+<h3 id="розділення-секрету-з-шумом-адитивний-secret-sharing">Розділення секрету з шумом (адитивний Secret Sharing)<a hidden class="anchor" aria-hidden="true" href="#розділення-секрету-з-шумом-адитивний-secret-sharing">#</a></h3>
+<p>Щоб жодні два гравці не могли дізнатися секретний вектор $\mathbf{x} \in \{0, 1\}^m$, ми розбиваємо його на три адитивні частки над полем $\mathbb{F}_p$ ($p &gt; m$, наприклад $p = 251$):</p>
+$$\mathbf{x} = \mathbf{x}_0 + \mathbf{x}_1 + \mathbf{x}_2 \pmod p$$<p>Де $\mathbf{x}_0$ і $\mathbf{x}_1$ генеруються випадково (рівномірний шум з PRG), а третя частка добирається так, щоб сума зійшлася:</p>
+$$\mathbf{x}_2 = (\mathbf{x} - \mathbf{x}_0 - \mathbf{x}_1) \bmod p$$<p>Якщо побачити будь-які дві частки — наприклад, $(\mathbf{x}_0, \mathbf{x}_1)$, $(\mathbf{x}_1, \mathbf{x}_2)$ або $(\mathbf{x}_0, \mathbf{x}_2)$ — вони виглядають як чистий випадковий шум і не містять жодної інформації про $\mathbf{x}$.</p>
+<ul>
+<li><strong>Для лінійних операцій</strong> (перевірка стовпців $\sum M_{r,c} x_r = 1$): кожен гравець локально множить свою частку $\mathbf{x}_i$ на публічну матрицю $M$. Сума результатів усіх трьох гравців має дати 1 (або 0, якщо лише $P_0$ віднімає 1 — так зручніше для поєднання перевірки разом із нелінійною частиною).</li>
+<li><strong>Для нелінійних операцій</strong> (перевірка бінарності $x_r \cdot (x_r - 1) = 0$) у формулі з&rsquo;являються перехресні добутки між сусідніми гравцями $(P_i, P_{i+1})$, тому до кожної частки додається випадкова маска $(R_i - R_{i+1}) \bmod p$, згенерована з <code>seed</code> відповідних гравців. При підсумовуванні всіх трьох часток ці шуми взаємно знищуються:</li>
+</ul>
+$$(R_0 - R_1) + (R_1 - R_2) + (R_2 - R_0) = 0$$<h3 id="ймовірність-проскочити-soundness-error">Ймовірність проскочити (Soundness Error)<a hidden class="anchor" aria-hidden="true" href="#ймовірність-проскочити-soundness-error">#</a></h3>
+<p>Уявімо, що Prover не знає справжнього розв&rsquo;язку Exact Cover і намагається збрехати. Щоб сума виходів $\mathbf{y}_0 + \mathbf{y}_1 + \mathbf{y}_2 \equiv \mathbf{0} \pmod p$ зійшлася наприкінці, йому доведеться <strong>підмінити обчислення щонайменше в одного</strong> з трьох гравців (нехай це буде $P_2$), залишивши $P_0$ та $P_1$ повністю чесними.</p>
+<p>Verifier обирає випадковий виклик $e \in \{0, 1, 2\}$ і просить відкрити пару сусідніх гравців $(e, (e+1) \bmod 3)$. Ключовий нюанс в тому, що хоча відкриваються <strong>два</strong> <code>view</code>, Verifier може повністю перерахувати обчислення <strong>лише для першого гравця в парі — $P_e$</strong> (для $P_{e+1}$ йому бракує часток третього, закритого гравця $P_{e+2}$):</p>
+<ul>
+<li><strong>$e = 0$</strong>, відкрито $(P_0, P_1)$: Verifier перевіряє чесного $P_0$ — <strong>шахрай проскочив</strong>.</li>
+<li><strong>$e = 1$</strong>, відкрито $(P_1, P_2)$: Verifier перевіряє чесного $P_1$ (і не може перерахувати $P_2$) — <strong>шахрай проскочив</strong>.</li>
+<li><strong>$e = 2$</strong>, відкрито $(P_2, P_0)$: Verifier перераховує сфальсифікованого $P_2$ — <strong>шахрая спіймано</strong>.</li>
+</ul>
+<p>Отже, в одному раунді шанс <strong>спіймати</strong> шахрая становить <strong>$1/3$</strong>, а шанс <strong>обдурити Verifier</strong> — <strong>$2/3$</strong>.</p>
+<p>Щоб звести ймовірність успішного обману до криптографічно незначної ($&lt; 2^{-128}$), протокол повторюють паралельно <strong>$t = 219$ разів</strong>:</p>
+$$\left(\frac{2}{3}\right)^{219} \approx 2^{-128.1} &lt; 2^{-128}$$<h3 id="варіанти-підтасовки-пруфу-і-як-протокол-це-ламає">Варіанти підтасовки пруфу і як протокол це ламає<a hidden class="anchor" aria-hidden="true" href="#варіанти-підтасовки-пруфу-і-як-протокол-це-ламає">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Сценарій атаки</th>
+					<th style="text-align: left">Чому це не спрацює</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left"><strong>Зміна <code>view</code> після виклику</strong></td>
+					<td style="text-align: left">Кожен <code>view</code> запечатано в SHA-256 комітмент $C_i$ <em>до</em> того, як Verifier назвав виклик $e$. Перерахувати хеш із новими числами неможливо через стійкість до прообразів.</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Небінарний вектор $\mathbf{x} = [2, -1, \dots]$</strong></td>
+					<td style="text-align: left">Лінійна перевірка стовпців може дати <code>0</code>, але нелінійна частина $x_r(x_r - 1)$ для <code>2</code> і <code>-1</code> не занулиться — сума $\sum y_i$ не дорівнюватиме нулю.</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Підміна матриці $M$ (weak Fiat-Shamir)</strong></td>
+					<td style="text-align: left">У неінтерактивній версії виклик $e$ формується через хеш, куди <strong>обов&rsquo;язково</strong> включається сама матриця $M$: $e = H(\text{CHALLENGE} \parallel M \parallel C_0 \parallel C_1 \parallel C_2 \parallel r)$.</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Переповнення модуля ($p = 2$)</strong></td>
+					<td style="text-align: left">Вибір простого числа $p &gt; m$ гарантує, що сума трьох одиниць не перетвориться назад в одиницю за модулем.</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="невеликий-числовий-приклад-для-першого-стовпця">Невеликий числовий приклад (для першого стовпця)<a hidden class="anchor" aria-hidden="true" href="#невеликий-числовий-приклад-для-першого-стовпця">#</a></h3>
+<p>Візьмемо наш рядок із валідним розв&rsquo;язком Exact Cover для матриці $4 \times 3$: $\mathbf{x} = [1, 0, 0, 1]$, поле $p = 251$.</p>
+<p>Для <strong>першого елемента</strong> $x_0 = 1$ (рядок $S_0 = \{A, B\}$) генеруємо два випадкових числа з PRG:</p>
+<ul>
+<li>$P_0$ отримує $x_{0,0} = 40$</li>
+<li>$P_1$ отримує $x_{1,0} = 180$</li>
+<li>$P_2$ отримує залишок: $x_{2,0} = (1 - 40 - 180) \bmod 251 = 32$</li>
+</ul>
+<p>Перевіряємо суму: $(40 + 180 + 32) \bmod 251 = 252 \bmod 251 = \mathbf{1}$.</p>
+<p>Стовпець $A$ покривається рядками $S_0$ та $S_2$ (де $x_2 = 0$). Нехай для $x_2 = 0$ частки вийшли $10$, $200$ і $41$ (сума $251 \equiv 0$). Тепер кожен гравець рахує свою частку для стовпця $A$:</p>
+<ul>
+<li>$P_0$: $(40 + 10) - 1 = 49$ <em>(лише $P_0$ віднімає $1$)</em></li>
+<li>$P_1$: $180 + 200 \equiv 129 \pmod{251}$</li>
+<li>$P_2$: $32 + 41 = 73$</li>
+</ul>
+<p><strong>Фінальна перевірка Verifier&rsquo;а:</strong>
+</p>
+$$(49 + 129 + 73) \bmod 251 = 251 \bmod 251 = \mathbf{0}$$<p>Виходить нуль — стовпець $A$ покрито рівно один раз. При цьому жодна пара відкритих гравців не дізналася, що саме $x_0 = 1$, а $x_2 = 0$.</p>
+<p>Уніфікуємо протокол у схемі нижче:
+<img alt="Схема протоколу MPC-in-the-Head" loading="lazy" src="/images/mpc-protocol.svg"></p>
+<hr>
+<h2 id="конструюємо-zkp-у-стилі-zkboo-на-rust">Конструюємо ZKP у стилі ZKBoo на Rust<a hidden class="anchor" aria-hidden="true" href="#конструюємо-zkp-у-стилі-zkboo-на-rust">#</a></h2>
+<p>Тепер перейдемо від теорії до коду. Для експерименту я зібрав мінімальний проєкт <code>zkp_exact_cover</code> на Rust без важких криптографічних фреймворків — лише арифметика в скінченному полі, PRG, SHA-256 та серіалізація через <code>bincode</code>.</p>
+<h3 id="структура-проєкту">Структура проєкту<a hidden class="anchor" aria-hidden="true" href="#структура-проєкту">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>zkp_exact_cover/
+</span></span><span style="display:flex;"><span>└── src/
+</span></span><span style="display:flex;"><span>    ├── field.rs        # Арифметика в полі F_251 (add, sub, mul)
+</span></span><span style="display:flex;"><span>    ├── prg.rs          # Детермінований генератор масок із seed
+</span></span><span style="display:flex;"><span>    ├── exact_cover.rs  # Instance та функція eval_player (схема перевірки)
+</span></span><span style="display:flex;"><span>    ├── zkboo.rs        # prove_round / verify_round, комітменти та Fiat-Shamir
+</span></span><span style="display:flex;"><span>    └── main.rs         # Запуск 219 раундів, бенчмарк і тести на злам
+</span></span></code></pre></div><h3 id="чому-поле">Чому поле $\mathbb{F}_{251}$<a hidden class="anchor" aria-hidden="true" href="#чому-поле">#</a></h3>
+<p>Якщо взяти замале поле (наприклад, $\mathbb{F}_2$, де все зводиться до XOR), сума трьох одиниць $1 + 1 + 1 \equiv 1 \pmod 2$ виглядатиме як валідне покриття стовпця. Тому для арифметизації ми беремо просте число <strong>$p &gt; m$</strong>. Для невеликих матриць зручно вибрати <strong>$p = 251$</strong> — це найбільше просте число, яке вміщається в один байт (<code>u8</code>).</p>
+<p>У конструкторі <code>Instance::new</code> ми одразу перевіряємо цю умову:</p>
+<ul>
+<li><code>assert!((m as u16) &lt; P)</code> — гарантує, що сума рядків не перекрутиться по модулю;</li>
+<li>усі елементи матриці — строго <code>0</code> або <code>1</code>.</li>
+</ul>
+<h3 id="серце-протоколу-eval_player-srcexact_coverrs">Серце протоколу: <code>eval_player</code> (<code>src/exact_cover.rs</code>)<a hidden class="anchor" aria-hidden="true" href="#серце-протоколу-eval_player-srcexact_coverrs">#</a></h3>
+<p>Ця функція виконується окремо для кожного з трьох віртуальних гравців $P_0, P_1, P_2$. Вона бачить <strong>лише</strong> власну частку <code>x_i</code>, власний <code>prg_i</code> та дані правого сусіда <code>nxt = (i + 1) % 3</code>.</p>
+<p>На виході вона формує два вектори:</p>
+<ol>
+<li><strong><code>col_residuals</code> (лінійна перевірка стовпців):</strong>
+
+$$\sum_{r=1}^{m} M_{r, c} \cdot x_r - 1 = 0$$
+Оскільки операція лінійна, кожен гравець просто сумує свої частки <code>x_i[r]</code>, де в матриці стоїть <code>1</code>. Щоб відняти публічну константу <code>1</code>, це робить <strong>лише гравець $P_0$</strong> (бо $1 = 1 + 0 + 0 \pmod p$).</li>
+<li><strong><code>mult_shares</code> (нелінійна перевірка бінарності):</strong>
+
+$$x_r \cdot (x_r - 1) = 0$$
+Це критичний захист від підстановок на кшталт $\mathbf{x} = [2, 1, p-2]$, які пройшли б лінійну перевірку стовпців, але не є чесним вибором рядків. Позначивши $a = x_r$ і $b = x_r - 1$ (тут теж одиницю віднімає лише $P_0$), кожен гравець рахує свою частку добутку за схемою ZKBoo з масками з PRG:
+
+$$c_i = \left(a_i b_i + a_i b_{i+1} + a_{i+1} b_i + R_i - R_{i+1}\right) \bmod p$$
+При підсумовуванні всіх трьох гравців усі перехресні добутки збираються в $(a_0+a_1+a_2)(b_0+b_1+b_2)$, а випадкові маски $(R_i - R_{i+1})$ взаємно знищуються.</li>
+</ol>
+<p>Фінальний вектор виходу <code>y_share</code> — це просто конкатенація обох перевірок: <code>[col_residuals | mult_shares]</code>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#75715e">// 1. Лінійна перевірка стовпців: sum(M[r][c] * x[r]) - 1 == 0
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> col_residuals <span style="color:#f92672">=</span> Vec::with_capacity(inst.n);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> c <span style="color:#66d9ef">in</span> <span style="color:#ae81ff">0</span><span style="color:#f92672">..</span>inst.n {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> acc: <span style="color:#66d9ef">u16</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> r <span style="color:#66d9ef">in</span> <span style="color:#ae81ff">0</span><span style="color:#f92672">..</span>inst.m {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> inst.matrix[r][c] <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span> {
+</span></span><span style="display:flex;"><span>            acc <span style="color:#f92672">=</span> add(acc, x_i[r] <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>);
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> i <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> {
+</span></span><span style="display:flex;"><span>        acc <span style="color:#f92672">=</span> sub(acc, <span style="color:#ae81ff">1</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    col_residuals.push(acc <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u8</span>);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 2. Нелінійна перевірка бінарності: x[r] * (x[r] - 1) == 0
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> mult_shares <span style="color:#f92672">=</span> Vec::with_capacity(inst.m);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> r <span style="color:#66d9ef">in</span> <span style="color:#ae81ff">0</span><span style="color:#f92672">..</span>inst.m {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> a_i <span style="color:#f92672">=</span> x_i[r] <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> a_nxt <span style="color:#f92672">=</span> x_nxt[r] <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> b_i <span style="color:#f92672">=</span> <span style="color:#66d9ef">if</span> i <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> { sub(a_i, <span style="color:#ae81ff">1</span>) } <span style="color:#66d9ef">else</span> { a_i };
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> b_nxt <span style="color:#f92672">=</span> <span style="color:#66d9ef">if</span> nxt <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> { sub(a_nxt, <span style="color:#ae81ff">1</span>) } <span style="color:#66d9ef">else</span> { a_nxt };
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> r_i <span style="color:#f92672">=</span> prg_i.next_fe() <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> r_nxt <span style="color:#f92672">=</span> prg_nxt.next_fe() <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> sum <span style="color:#f92672">=</span> add(add(mul(a_i, b_i), mul(a_i, b_nxt)), mul(a_nxt, b_i));
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> c_i <span style="color:#f92672">=</span> sub(add(sum, r_i), r_nxt);
+</span></span><span style="display:flex;"><span>    mult_shares.push(c_i <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u8</span>);
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h3 id="оркестрація-протоколу-srczkboors">Оркестрація протоколу: <code>src/zkboo.rs</code><a hidden class="anchor" aria-hidden="true" href="#оркестрація-протоколу-srczkboors">#</a></h3>
+<p>Увесь життєвий цикл одного раунду (генерація часток, симуляція гравців, комітменти, виклик Fiat–Shamir та верифікація) зібрано в <code>zkboo.rs</code>. Основна логіка виглядає так:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">pub</span> <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">prove_round</span>(inst: <span style="color:#66d9ef">&amp;</span><span style="color:#a6e22e">Instance</span>, secret_x: <span style="color:#66d9ef">&amp;</span>[<span style="color:#66d9ef">u8</span>], round_idx: <span style="color:#66d9ef">usize</span>) -&gt; <span style="color:#a6e22e">RoundProof</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> rng <span style="color:#f92672">=</span> rand::rng();
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. Генеруємо 3 випадкові 32-байтові seed (стрічки гравців)
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> seeds <span style="color:#f92672">=</span> [[<span style="color:#ae81ff">0</span><span style="color:#66d9ef">u8</span>; <span style="color:#ae81ff">32</span>]; <span style="color:#ae81ff">3</span>];
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> seed <span style="color:#66d9ef">in</span> <span style="color:#f92672">&amp;</span><span style="color:#66d9ef">mut</span> seeds {
+</span></span><span style="display:flex;"><span>        rng.fill_bytes(seed);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. Розділяємо секрет x на 3 адитивні частки над F_251
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> x_shares <span style="color:#f92672">=</span> share_secret(secret_x, <span style="color:#f92672">&amp;</span><span style="color:#66d9ef">mut</span> rng);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. Симулюємо всіх 3 гравців і формуємо їхні View
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> views: Vec<span style="color:#f92672">&lt;</span>View<span style="color:#f92672">&gt;</span> <span style="color:#f92672">=</span> Vec::with_capacity(<span style="color:#ae81ff">3</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#66d9ef">in</span> <span style="color:#ae81ff">0</span><span style="color:#f92672">..</span><span style="color:#ae81ff">3</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">let</span> nxt <span style="color:#f92672">=</span> (i <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">%</span> <span style="color:#ae81ff">3</span>;
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> prg_i <span style="color:#f92672">=</span> Prg::new(seeds[i]);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> prg_nxt <span style="color:#f92672">=</span> Prg::new(seeds[nxt]);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">let</span> (mult_shares, y_share) <span style="color:#f92672">=</span> eval_player(
+</span></span><span style="display:flex;"><span>            i, inst, <span style="color:#f92672">&amp;</span>x_shares[i], <span style="color:#f92672">&amp;</span>x_shares[nxt], <span style="color:#f92672">&amp;</span><span style="color:#66d9ef">mut</span> prg_i, <span style="color:#f92672">&amp;</span><span style="color:#66d9ef">mut</span> prg_nxt,
+</span></span><span style="display:flex;"><span>        );
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        views.push(View {
+</span></span><span style="display:flex;"><span>            seed: <span style="color:#a6e22e">seeds</span>[i],
+</span></span><span style="display:flex;"><span>            x_share: <span style="color:#a6e22e">x_shares</span>[i].clone(),
+</span></span><span style="display:flex;"><span>            mult_shares,
+</span></span><span style="display:flex;"><span>            y_share,
+</span></span><span style="display:flex;"><span>        });
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 4. Комітимо кожен View через SHA-256
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> commits <span style="color:#f92672">=</span> [
+</span></span><span style="display:flex;"><span>        commit_view(round_idx, <span style="color:#ae81ff">0</span>, <span style="color:#f92672">&amp;</span>views[<span style="color:#ae81ff">0</span>]),
+</span></span><span style="display:flex;"><span>        commit_view(round_idx, <span style="color:#ae81ff">1</span>, <span style="color:#f92672">&amp;</span>views[<span style="color:#ae81ff">1</span>]),
+</span></span><span style="display:flex;"><span>        commit_view(round_idx, <span style="color:#ae81ff">2</span>, <span style="color:#f92672">&amp;</span>views[<span style="color:#ae81ff">2</span>]),
+</span></span><span style="display:flex;"><span>    ];
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 5. Отримуємо виклик e ∈ {0, 1, 2} через Fiat-Shamir
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> e <span style="color:#f92672">=</span> fiat_shamir_challenge(inst, <span style="color:#f92672">&amp;</span>commits, round_idx);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> e_idx <span style="color:#f92672">=</span> e <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">usize</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> nxt_idx <span style="color:#f92672">=</span> (e_idx <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">%</span> <span style="color:#ae81ff">3</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 6. Публікуємо всі 3 y_shares і відкриваємо 2 сусідні View
+</span></span></span><span style="display:flex;"><span>    RoundProof {
+</span></span><span style="display:flex;"><span>        e,
+</span></span><span style="display:flex;"><span>        commits,
+</span></span><span style="display:flex;"><span>        y_shares: [
+</span></span><span style="display:flex;"><span>            views[<span style="color:#ae81ff">0</span>].y_share.clone(),
+</span></span><span style="display:flex;"><span>            views[<span style="color:#ae81ff">1</span>].y_share.clone(),
+</span></span><span style="display:flex;"><span>            views[<span style="color:#ae81ff">2</span>].y_share.clone(),
+</span></span><span style="display:flex;"><span>        ],
+</span></span><span style="display:flex;"><span>        open_views: (views[e_idx].clone(), views[nxt_idx].clone()),
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">pub</span> <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">verify_round</span>(inst: <span style="color:#66d9ef">&amp;</span><span style="color:#a6e22e">Instance</span>, proof: <span style="color:#66d9ef">&amp;</span><span style="color:#a6e22e">RoundProof</span>, round_idx: <span style="color:#66d9ef">usize</span>) -&gt; <span style="color:#66d9ef">bool</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> proof.e <span style="color:#f92672">&gt;=</span> <span style="color:#ae81ff">3</span> { <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">false</span>; }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 1. Перераховуємо Fiat-Shamir виклик
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> proof.e <span style="color:#f92672">!=</span> fiat_shamir_challenge(inst, <span style="color:#f92672">&amp;</span>proof.commits, round_idx) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">false</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> e_idx <span style="color:#f92672">=</span> proof.e <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">usize</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> nxt_idx <span style="color:#f92672">=</span> (e_idx <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">%</span> <span style="color:#ae81ff">3</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> (v_e, v_nxt) <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>proof.open_views;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 2. Перевіряємо комітменти для обох відкритих View
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> commit_view(round_idx, e_idx <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u8</span>, v_e) <span style="color:#f92672">!=</span> proof.commits[e_idx]
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">||</span> commit_view(round_idx, nxt_idx <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u8</span>, v_nxt) <span style="color:#f92672">!=</span> proof.commits[nxt_idx]
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">false</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 3. Звіряємо y_share у відкритих View з опублікованими y_shares
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> v_e.y_share <span style="color:#f92672">!=</span> proof.y_shares[e_idx] <span style="color:#f92672">||</span> v_nxt.y_share <span style="color:#f92672">!=</span> proof.y_shares[nxt_idx] {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">false</span>;
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 4. Сума всіх трьох виходів має бути нульовим вектором
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> j <span style="color:#66d9ef">in</span> <span style="color:#ae81ff">0</span><span style="color:#f92672">..</span>(inst.n <span style="color:#f92672">+</span> inst.m) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">let</span> sum <span style="color:#f92672">=</span> add(
+</span></span><span style="display:flex;"><span>            add(proof.y_shares[<span style="color:#ae81ff">0</span>][j] <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>, proof.y_shares[<span style="color:#ae81ff">1</span>][j] <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>),
+</span></span><span style="display:flex;"><span>            proof.y_shares[<span style="color:#ae81ff">2</span>][j] <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u16</span>,
+</span></span><span style="display:flex;"><span>        );
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> sum <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0</span> { <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">false</span>; }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 5. Перезапускаємо гравця e, використовуючи лише 2 відкриті View
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> prg_e <span style="color:#f92672">=</span> Prg::new(v_e.seed);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> prg_nxt <span style="color:#f92672">=</span> Prg::new(v_nxt.seed);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> (recomputed_mult, recomputed_y) <span style="color:#f92672">=</span> eval_player(
+</span></span><span style="display:flex;"><span>        e_idx, inst, <span style="color:#f92672">&amp;</span>v_e.x_share, <span style="color:#f92672">&amp;</span>v_nxt.x_share, <span style="color:#f92672">&amp;</span><span style="color:#66d9ef">mut</span> prg_e, <span style="color:#f92672">&amp;</span><span style="color:#66d9ef">mut</span> prg_nxt,
+</span></span><span style="display:flex;"><span>    );
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    recomputed_mult <span style="color:#f92672">==</span> v_e.mult_shares <span style="color:#f92672">&amp;&amp;</span> recomputed_y <span style="color:#f92672">==</span> v_e.y_share
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Domain separation у комітментах і захист від <strong>weak Fiat–Shamir</strong></p>
+<p>У <code>commit_view</code> ми додаємо префікс <code>b&quot;VIEW&quot;</code>, індекс раунду <code>round_idx</code> та індекс гравця <code>player_idx</code>. Це унеможливлює підміну транскрипту одного гравця чи раунду іншим.</p>
+<p>А у <code>fiat_shamir_challenge</code> використовується префікс <code>b&quot;CHALLENGE&quot;</code> і <strong>обов&rsquo;язково</strong> хешується сама матриця інстансу <code>inst.matrix</code> разом із розмірами <code>m</code>, <code>n</code>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span><span style="color:#66d9ef">pub</span> <span style="color:#66d9ef">fn</span> <span style="color:#a6e22e">fiat_shamir_challenge</span>(
+</span></span><span style="display:flex;"><span>    inst: <span style="color:#66d9ef">&amp;</span><span style="color:#a6e22e">Instance</span>,
+</span></span><span style="display:flex;"><span>    commits: <span style="color:#66d9ef">&amp;</span>[[<span style="color:#66d9ef">u8</span>; <span style="color:#ae81ff">32</span>]; <span style="color:#ae81ff">3</span>],
+</span></span><span style="display:flex;"><span>    round_idx: <span style="color:#66d9ef">usize</span>,
+</span></span><span style="display:flex;"><span>) -&gt; <span style="color:#66d9ef">u8</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">let</span> <span style="color:#66d9ef">mut</span> hasher <span style="color:#f92672">=</span> Sha256::new();
+</span></span><span style="display:flex;"><span>    hasher.update(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;CHALLENGE&#34;</span>);
+</span></span><span style="display:flex;"><span>    hasher.update((inst.m <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u64</span>).to_be_bytes());
+</span></span><span style="display:flex;"><span>    hasher.update((inst.n <span style="color:#66d9ef">as</span> <span style="color:#66d9ef">u64</span>).to_be_bytes());
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> row <span style="color:#66d9ef">in</span> <span style="color:#f92672">&amp;</span>inst.matrix {
+</span></span><span style="display:flex;"><span>        hasher.update(
+</span></span></code></pre></div><h2 id="бенчмарки-недоліки-та-порівняння-зі-стандартами-індустрії">Бенчмарки, недоліки та порівняння зі стандартами індустрії<a hidden class="anchor" aria-hidden="true" href="#бенчмарки-недоліки-та-порівняння-зі-стандартами-індустрії">#</a></h2>
+<p>Запуск для нашого прикладу (матриця $5 \times 4$, 219 раундів, рівень безпеки ~128 біт) дав такі результати:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Rounds:      219
+</span></span><span style="display:flex;"><span>Valid proof: true
+</span></span><span style="display:flex;"><span>Prove time:  2.6624ms
+</span></span><span style="display:flex;"><span>Verify time: 641.5µs
+</span></span><span style="display:flex;"><span>Proof size:  63.74 KB (65270 bytes)
+</span></span></code></pre></div><p>Час генерації (<strong>~2.66 мс</strong>) і верифікації (<strong>~0.64 мс</strong>) виглядає чудово — протокол працює майже миттєво, бо під капотом лише прості операції в $\mathbb{F}_{251}$ і SHA-256 без важкої еліптичної криптографії чи FFT.</p>
+<p>А от <strong>розмір доказу — 63.74 КБ</strong> для крихітної задачі на 5 рядків — це головний компроміс класичного MPC-in-the-Head. Якщо подивитися, звідки взялися ці 65 270 байтів: у кожному з 219 раундів ми зберігаємо 3 комітменти по 32 байти, 3 вихідні вектори <code>y_shares</code>, два відкриті <code>View</code> (по два 32-байтових <code>seed</code>, <code>x_share</code>, <code>mult_shares</code>, <code>y_share</code>) плюс службові довжини векторів із <code>bincode</code> (близько ~298 байтів на раунд).</p>
+<h3 id="порівняння-зі-стандартами-індустрії-орієнтовно-для-128-бітної-безпеки">Порівняння зі стандартами індустрії (орієнтовно, для 128-бітної безпеки)<a hidden class="anchor" aria-hidden="true" href="#порівняння-зі-стандартами-індустрії-орієнтовно-для-128-бітної-безпеки">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Протокол / Система</th>
+					<th style="text-align: left">Розмір доказу (типово)</th>
+					<th style="text-align: left">Довірена установка (Trusted Setup)</th>
+					<th style="text-align: left">Постквантова стійкість</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left"><strong>Наш ZKBoo (Exact Cover $5 \times 4$)</strong></td>
+					<td style="text-align: left"><strong>63.74 KB</strong></td>
+					<td style="text-align: left">Не потрібна</td>
+					<td style="text-align: left">Так (лише SHA-256)</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Groth16 (zk-SNARK)</strong></td>
+					<td style="text-align: left">~128–200 байтів</td>
+					<td style="text-align: left">Так (на кожну схему)</td>
+					<td style="text-align: left">Ні</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>PLONK (zk-SNARK)</strong></td>
+					<td style="text-align: left">~400–800 байтів</td>
+					<td style="text-align: left">Універсальна (SRS)</td>
+					<td style="text-align: left">Ні</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Bulletproofs</strong></td>
+					<td style="text-align: left">~1–2 KB (для простих задач)</td>
+					<td style="text-align: left">Не потрібна</td>
+					<td style="text-align: left">Ні</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Picnic (на базі ZKBoo / ZKB++)</strong></td>
+					<td style="text-align: left">~12–34 KB (підпис)</td>
+					<td style="text-align: left">Не потрібна</td>
+					<td style="text-align: left">Так</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>zk-STARK</strong></td>
+					<td style="text-align: left">~40–100+ KB</td>
+					<td style="text-align: left">Не потрібна</td>
+					<td style="text-align: left">Так (лише хеші)</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="чому-mpc-in-the-head-усе-одно-актуальний">Чому MPC-in-the-Head усе одно актуальний<a hidden class="anchor" aria-hidden="true" href="#чому-mpc-in-the-head-усе-одно-актуальний">#</a></h3>
+<p>Навіть із великим розміром доказу, підхід MPC-in-the-Head — це не просто навчальна іграшка:</p>
+<ol>
+<li><strong>Немає Trusted Setup</strong> і складної алгебраїчної геометрії — уся безпека зводиться до стійкості хеш-функції (SHA-256) та PRG.</li>
+<li><strong>Постквантова стійкість</strong> «з коробки» — немає дискретного логарифма на еліптичних кривих, який ламає алгоритм Шора.</li>
+<li><strong>Швидкий Prover</strong> — саме тому еволюція ZKBoo (протоколи <strong>ZKB++</strong>, <strong>KKW</strong>, <strong>Ligero</strong> та <strong>Picnic</strong>) перетворилася на реальні постквантові підписи й легкі ZKP для обмежених пристроїв.</li>
+</ol>
+<p>Для нашого пет-проєкту це означає головне: ми власноруч зібрали робочий, неінтерактивний і постквантовий Zero-Knowledge Proof з нуля — і на власні очі побачили, як із 219 раундів та 32-байтових хешів складається той самий компроміс між швидкістю, простотою математики та розміром доказу.</p>
+<hr>
+<p>Повний код проєкту та тести можна знайти на GitHub: <a href="https://github.com/maxymmusiienko/zkp_exact_cover/tree/master">zkp_exact_cover</a>.</p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://localhost:1313/tags/zkp/">Zkp</a></li>
+      <li><a href="http://localhost:1313/tags/mpc-in-the-head/">Mpc-in-the-Head</a></li>
+      <li><a href="http://localhost:1313/tags/zkboo/">Zkboo</a></li>
+      <li><a href="http://localhost:1313/tags/rust/">Rust</a></li>
+      <li><a href="http://localhost:1313/tags/cryptography/">Cryptography</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="next" href="http://localhost:1313/posts/writeups-1/">
+    <span class="title">Наступна »</span>
+    <span>Чотири CTF — чотири уроки криптографії: ділюсь оглядом задач з останніх CTF змагань</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2027 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'копіювати';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'скопійовано!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'копіювати';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

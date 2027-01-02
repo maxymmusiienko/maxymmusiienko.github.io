@@ -1,0 +1,221 @@
+<div class="ec-inline" id="exact-cover-demo">
+  <p class="ec-hint">Клікай на рядки матриці, щоб закреслити (обрати) їх — кожен стовпець має отримати рівно одну <code>1</code>.</p>
+
+  <div class="ec-matrix-wrap">
+    <div class="ec-labels">
+      <div class="ec-label-item" data-row="0">S₀</div>
+      <div class="ec-label-item" data-row="1">S₁</div>
+      <div class="ec-label-item" data-row="2">S₂</div>
+      <div class="ec-label-item" data-row="3">S₃</div>
+    </div>
+
+    <div class="ec-matrix">
+      <div class="ec-col-headers">
+        <span>A</span><span>B</span><span>C</span>
+      </div>
+      <div class="ec-bracket-box">
+        <svg class="ec-paren left" viewBox="0 0 18 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M16 4 C2 38, 2 122, 16 156" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <div class="ec-rows">
+          <div class="ec-row" data-row="0" data-vals="1,1,0">
+            <span>1</span><span>1</span><span>0</span>
+          </div>
+          <div class="ec-row" data-row="1" data-vals="0,1,1">
+            <span>0</span><span>1</span><span>1</span>
+          </div>
+          <div class="ec-row" data-row="2" data-vals="1,0,0">
+            <span>1</span><span>0</span><span>0</span>
+          </div>
+          <div class="ec-row" data-row="3" data-vals="0,0,1">
+            <span>0</span><span>0</span><span>1</span>
+          </div>
+        </div>
+
+        <svg class="ec-paren right" viewBox="0 0 18 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 4 C16 38, 16 122, 2 156" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="ec-sums">
+    <span class="ec-sums-label">Сума:</span>
+    <div class="ec-sum-vals">
+      <span id="ec-sum-0" class="ec-cell-zero">0</span>
+      <span id="ec-sum-1" class="ec-cell-zero">0</span>
+      <span id="ec-sum-2" class="ec-cell-zero">0</span>
+    </div>
+  </div>
+
+  <div class="ec-status" id="ec-status">Вектор x = [0, 0, 0, 0] — ще не всі стовпці покриті</div>
+</div>
+
+<style>
+.ec-inline {
+  margin: 22px 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+}
+.ec-hint {
+  font-size: 14px;
+  color: var(--secondary);
+  margin: 0 0 14px 0;
+}
+.ec-matrix-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.ec-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+.ec-label-item {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.ec-label-item.selected {
+  color: var(--accent);
+}
+.ec-matrix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ec-col-headers {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+.ec-bracket-box {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.ec-paren {
+  width: 16px;
+  height: auto;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.ec-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+}
+.ec-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  height: 36px;
+  align-items: center;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  user-select: none;
+}
+.ec-row:hover {
+  background-color: var(--accent-tint);
+}
+.ec-row::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s ease;
+  pointer-events: none;
+}
+.ec-row.selected {
+  color: var(--accent);
+}
+.ec-row.selected::after {
+  transform: scaleX(1);
+}
+.ec-sums {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ec-sums-label {
+  color: var(--secondary);
+}
+.ec-sum-vals {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  text-align: center;
+  padding: 0 20px;
+  font-variant-numeric: tabular-nums;
+}
+.ec-cell-zero { color: var(--secondary); }
+.ec-cell-ok { color: #16a34a; }
+.ec-cell-err { color: #e63946; }
+.ec-status {
+  font-size: 14px;
+  text-align: center;
+  color: var(--secondary);
+  margin-top: 4px;
+}
+.ec-status.valid {
+  color: var(--accent);
+  font-weight: 600;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const widget = document.getElementById("exact-cover-demo");
+  if (!widget) return;
+
+  const rows = Array.from(widget.querySelectorAll(".ec-row"));
+  const labels = Array.from(widget.querySelectorAll(".ec-label-item"));
+  const sumCells = [0, 1, 2].map(i => document.getElementById(`ec-sum-${i}`)); const statusEl = document.getElementById("ec-status"); const x = [0, 0, 0, 0];  function update() { const sums = [0, 0, 0]; rows.forEach((row, rIdx) => { const vals = row.dataset.vals.split(",").map(Number); const isSelected = x[rIdx] === 1; row.classList.toggle("selected", isSelected); labels[rIdx].classList.toggle("selected", isSelected); if (isSelected) { vals.forEach((v, cIdx) => { sums[cIdx] += v; }); } });  sums.forEach((s, cIdx) => { const cell = sumCells[cIdx]; cell.textContent = s; cell.className = s === 1 ? "ec-cell-ok" : (s > 1 ? "ec-cell-err" : "ec-cell-zero"); });  const isValid = sums.every(s => s === 1); const hasCollision = sums.some(s => s > 1); statusEl.classList.toggle("valid", isValid);  if (isValid) { statusEl.textContent = `Вектор x = [${x.join(", ")}] — Valid Exact Cover!`;
+    } else if (hasCollision) {
+      statusEl.textContent = `Вектор x = [${x.join(", ")}] — є перекриття (сума > 1)`; } else { statusEl.textContent = `Вектор x = [${x.join(", ")}] — ще не всі стовпці покриті`;
+    }
+  }
+
+  function toggleRow(rIdx) {
+    x[rIdx] = x[rIdx] === 1 ? 0 : 1;
+    update();
+  }
+
+  rows.forEach((row, rIdx) => row.addEventListener("click", () => toggleRow(rIdx)));
+  labels.forEach((lbl, rIdx) => lbl.addEventListener("click", () => toggleRow(rIdx)));
+});
+</script>

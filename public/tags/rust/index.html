@@ -20,6 +20,7 @@
 <meta name="msapplication-TileColor" content="#2e2e33">
 <link rel="alternate" type="application/rss+xml" href="http://localhost:1313/tags/rust/index.xml" title="rss">
 <link rel="alternate" hreflang="uk" href="http://localhost:1313/tags/rust/">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/en/tags/rust/">
 <noscript>
     <style>
         #theme-toggle,
@@ -65,23 +66,20 @@
         document.querySelector("html").dataset.theme = 'light';
     }
 
-</script>
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        renderMathInElement(document.body, {
-          delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false},
-              {left: '\\(', right: '\\)', display: false},
-              {left: '\\[', right: '\\]', display: true}
-          ],
-          throwOnError : false
-        });
-    });
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
 
 
 </head>
@@ -147,6 +145,30 @@
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
+    <h2 class="entry-hint-parent">Конструюємо свій ZKP та розбираємось в MPC-in-the-Head
+      <span class="entry-hint" title="Draft">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" fill="currentColor">
+          <path
+            d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
+        </svg>
+      </span>
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> З будь-якої задачі класу NP можна побудувати доведення з нульовим розголошенням (ZKP).
+У 1986 році (повна журнальна версія вийшла у 1991-му) Одед Голдрейх, Сільвіо Мікалі та Аві Відгерсон довели фундаментальну теорему в роботі Proofs that Yield Nothing But Their Validity, or All Languages in NP Have Zero-Knowledge Proof Systems:
+“Assuming the existence of secure encryption functions, every language in NP has a zero-knowledge proof system.”
+(«За умови існування надійних схем шифрування, кожна мова в класі NP має систему доведення з нульовим розголошенням.»)
+...</p>
+  </div>
+  <footer class="entry-footer">
+
+<span title='2026-12-30T00:00:00+00:00'>30 грудня 2026 р.</span>&nbsp;·&nbsp;<span>13 хвилин</span></footer>
+  <a class="entry-link" aria-label="post link to Конструюємо свій ZKP та розбираємось в MPC-in-the-Head" href="http://localhost:1313/posts/zkp-mpc-in-the-head/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
     <h2 class="entry-hint-parent">Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV
     </h2>
   </header>
@@ -158,13 +180,13 @@
   </div>
   <footer class="entry-footer">
 
-<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>5 хвилин</span></footer>
+<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>7 хвилин</span></footer>
   <a class="entry-link" aria-label="post link to Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV" href="http://localhost:1313/posts/gpv-and-parallelepiped/"></a>
 </article>
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
+        <span>&copy; 2027 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
 
     
     
@@ -180,7 +202,8 @@
         <polyline points="17 11 12 6 7 11"></polyline>
         <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
-</a>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
 
 <script>
     let menu = document.getElementById('menu');

@@ -66,23 +66,20 @@
         document.querySelector("html").dataset.theme = 'light';
     }
 
-</script>
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        renderMathInElement(document.body, {
-          delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false},
-              {left: '\\(', right: '\\)', display: false},
-              {left: '\\[', right: '\\]', display: true}
-          ],
-          throwOnError : false
-        });
-    });
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
 
 
 	<meta name="generator" content="Hugo 0.171.0">
@@ -170,14 +167,68 @@
     <line x1="17.5" y1="6.5" x2="17.5" y2="6.5"></line>
 </svg>
     </a>
+    <a href="mailto:maxymvm@gmail.com" target="_blank" rel="noopener noreferrer me"
+        title="Email">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 21" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+    <polyline points="22,6 12,13 2,6"></polyline>
+</svg>
+    </a>
+    <a href="https://ctftime.org/team/454983" target="_blank" rel="noopener noreferrer me"
+        title="Ctftime">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220.000000 200.000000" preserveAspectRatio="xMidYMid meet">
+    <g transform="translate(0.000000,200.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
+        <path d="M365 1499 c201 -275 365 -503 365 -507 0 -4 -84 -120 -188 -259 -103
+            -139 -263 -355 -356 -480 -93 -125 -173 -229 -178 -231 -45 -19 101 -22 992
+            -22 l1000 0 0 1000 0 1000 -1000 0 -999 0 364 -501z m1310 -509 l0 -305 -312
+            -3 -313 -2 0 310 0 310 313 -2 312 -3 0 -305z" />
+        <path d="M1150 1194 c0 -2 -1 -95 -1 -206 l0 -203 216 -3 215 -2 0 210 0 210
+            -157 0 -158 0 98 -98 c53 -53 97 -101 97 -106 0 -4 -42 -48 -92 -97 l-93 -88
+            -28 26 -27 27 65 66 65 66 -100 101 c-55 55 -100 99 -100 97z" />
+    </g>
+</svg>
+    </a>
 </div>
 
     </footer>
 </article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Four CTFs, Four Cryptography Lessons: A Walkthrough of Challenges from Recent Competitions
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>Recently, I participated in four CTF competitions—Platypwn 2026, Glacier CTF, NovaCTF, and niteCTF. For this writeup, I picked one challenge from each event:
+Unholy Trinity (Platypwn 2026) — a classic MITM-style scenario where the secret is recovered because the RSA modulus never wraps around. Twisted Vigenère (Glacier CTF 2026) — a clear reminder of why you should never use Python’s standard random module in cryptography (gf2bv vs. MT19937). L3W (NovaCTF 2026) — a case where a brute-force LLL lattice reduction is the fastest and cleanest solution. One Bit Away (niteCTF 2026) — a challenge hiding an LCG behind a discrete logarithm, where 91 consecutive states for a 90-bit modulus let us construct a lattice and apply LLL. 1. Unholy Trinity (Platypwn 2026): When the Modulus Does Nothing Challenge and Vulnerability We are given an authentication server built on a zero-knowledge protocol. A user holds a public key $y = \text{pw}^e \bmod N$ (where $e = 17$ and the modulus $N$ is $2 \times 1337 = 2674$ bits) and must pass 16 rounds of verifying pow(response, e, N) == (announcement * pow(pw_hash, chal, N)) % N.
+...</p>
+  </div>
+  <footer class="entry-footer">
+
+<span title='2026-12-14T00:00:00+00:00'>December 14, 2026</span>&nbsp;·&nbsp;<span>11 min</span></footer>
+  <a class="entry-link" aria-label="post link to Four CTFs, Four Cryptography Lessons: A Walkthrough of Challenges from Recent Competitions" href="http://localhost:1313/en/posts/writeups-1/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Why Cryptography Needs the Discrete Gaussian: From the Parallelepiped Attack to the GPV Framework
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>In post-quantum lattice-based cryptography, there is a subtle trap: on paper, a digital signature scheme can look elegant and mathematically flawless, yet a single “wrong” geometric detail in how you round numbers completely destroys its security.
+In this article, we will break down intuitively—and with 2D examples and Rust code—why naive lattice signatures “leak” the private key through basic statistics, and why cryptographers invented sophisticated algorithms for sampling from the discrete Gaussian (the GPV framework).
+...</p>
+  </div>
+  <footer class="entry-footer">
+
+<span title='2026-12-04T00:00:00+00:00'>December 4, 2026</span>&nbsp;·&nbsp;<span>8 min</span></footer>
+  <a class="entry-link" aria-label="post link to Why Cryptography Needs the Discrete Gaussian: From the Parallelepiped Attack to the GPV Framework" href="http://localhost:1313/en/posts/gpv-and-parallelepiped/"></a>
+</article>
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/en/">Cryptography &amp; Security</a></span> · 
+        <span>&copy; 2027 <a href="http://localhost:1313/en/">Cryptography &amp; Security</a></span> · 
 
     
     
@@ -193,7 +244,8 @@
         <polyline points="17 11 12 6 7 11"></polyline>
         <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
-</a>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
 
 <script>
     let menu = document.getElementById('menu');

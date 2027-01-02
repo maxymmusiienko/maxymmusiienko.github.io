@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Zkp on Сучасна криптографія та безпека</title>
+    <link>http://localhost:1313/tags/zkp/</link>
+    <description>Recent content in Zkp on Сучасна криптографія та безпека</description>
+    <generator>Hugo</generator>
+    <language>uk-UA</language>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="http://localhost:1313/tags/zkp/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Конструюємо свій ZKP та розбираємось в MPC-in-the-Head</title>
+      <link>http://localhost:1313/posts/zkp-mpc-in-the-head/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/posts/zkp-mpc-in-the-head/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;З будь-якої задачі класу NP можна побудувати доведення з нульовим розголошенням (ZKP).&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;У 1986 році (повна журнальна версія вийшла у 1991-му) Одед Голдрейх, Сільвіо Мікалі та Аві Відгерсон довели фундаментальну теорему в роботі &lt;a href=&#34;https://dl.acm.org/doi/10.1145/116825.116852&#34;&gt;&lt;em&gt;Proofs that Yield Nothing But Their Validity, or All Languages in NP Have Zero-Knowledge Proof Systems&lt;/em&gt;&lt;/a&gt;:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;&amp;ldquo;Assuming the existence of secure encryption functions, every language in NP has a zero-knowledge proof system.&amp;rdquo;&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;(«За умови існування надійних схем шифрування, кожна мова в класі NP має систему доведення з нульовим розголошенням.»)&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;</description>
+    </item>
+    <item>
+      <title>Чотири CTF — чотири уроки криптографії: ділюсь оглядом задач з останніх CTF змагань</title>
+      <link>http://localhost:1313/posts/writeups-1/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/posts/writeups-1/</guid>
+      <description>&lt;p&gt;Останнім часом я брав участь у чотирьох CTF-змаганнях — &lt;strong&gt;Platypwn 2026&lt;/strong&gt;, &lt;strong&gt;Glacier CTF&lt;/strong&gt;, &lt;strong&gt;NovaCTF&lt;/strong&gt; та &lt;strong&gt;niteCTF&lt;/strong&gt;. Для цього розбору я відібрав по одній задачі з кожного івенту:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Unholy Trinity&lt;/strong&gt; (&lt;em&gt;Platypwn 2026&lt;/em&gt;) — класичний MITM-сценарій, де секрет відновлюється через відсутність переповнення модуля в RSA.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Twisted Vigenère&lt;/strong&gt; (&lt;em&gt;Glacier CTF 2026&lt;/em&gt;) — наочне нагадування, чому не можна використовувати стандартний &lt;code&gt;random&lt;/code&gt; із Python у криптографії (&lt;code&gt;gf2bv&lt;/code&gt; проти MT19937).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;L3W&lt;/strong&gt; (&lt;em&gt;NovaCTF 2026&lt;/em&gt;) — випадок, коли рішення «в лоб» через редукцію ґратки LLL є найшвидшим і найправильнішим.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One Bit Away&lt;/strong&gt; (&lt;em&gt;niteCTF 2026&lt;/em&gt;) — задача, де за дискретним логарифмом ховається LCG, а 91 послідовний стан для 90-бітного модуля дає змогу витягнути ґратку й застосувати LLL.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;1-unholy-trinity-platypwn-2026-коли-модуль-не-працює&#34;&gt;1. Unholy Trinity (Platypwn 2026): коли модуль не працює&lt;/h2&gt;
+&lt;h3 id=&#34;умова-та-вразливість&#34;&gt;Умова та вразливість&lt;/h3&gt;
+&lt;p&gt;Перед нами сервер автентифікації, побудований на базі протоколу з нульовим розголошенням. Учасник має публічний ключ $y = \text{pw}^e \bmod N$ (де $e = 17$, а модуль $N$ має розмір $2 \times 1337 = 2674$ біти) і повинен пройти 16 раундів перевірки &lt;code&gt;pow(response, e, N) == (announcement * pow(pw_hash, chal, N)) % N&lt;/code&gt;.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

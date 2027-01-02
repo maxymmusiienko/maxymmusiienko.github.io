@@ -1,7 +1,7 @@
 ---
 title: "Чотири CTF — чотири уроки криптографії: ділюсь оглядом задач з останніх CTF змагань"
 date: 2026-12-14
-tags: ["ctf", "writeup", "cryptography", "lattice", "lll", "mt19937", "rsa"]
+tags: ["ctf", "writeup", "cryptography", "lattice", "lll", "mt19937", "rsa", "cryptanalysis", "zkp"]
 math: true
 ---
 

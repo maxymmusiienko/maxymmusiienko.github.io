@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Lll on Cryptography &amp; Security</title>
+    <link>http://localhost:1313/en/tags/lll/</link>
+    <description>Recent content in Lll on Cryptography &amp; Security</description>
+    <generator>Hugo</generator>
+    <language>en-US</language>
+    <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="http://localhost:1313/en/tags/lll/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Four CTFs, Four Cryptography Lessons: A Walkthrough of Challenges from Recent Competitions</title>
+      <link>http://localhost:1313/en/posts/writeups-1/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/en/posts/writeups-1/</guid>
+      <description>&lt;p&gt;Recently, I participated in four CTF competitions—&lt;strong&gt;Platypwn 2026&lt;/strong&gt;, &lt;strong&gt;Glacier CTF&lt;/strong&gt;, &lt;strong&gt;NovaCTF&lt;/strong&gt;, and &lt;strong&gt;niteCTF&lt;/strong&gt;. For this writeup, I picked one challenge from each event:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Unholy Trinity&lt;/strong&gt; (&lt;em&gt;Platypwn 2026&lt;/em&gt;) — a classic MITM-style scenario where the secret is recovered because the RSA modulus never wraps around.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Twisted Vigenère&lt;/strong&gt; (&lt;em&gt;Glacier CTF 2026&lt;/em&gt;) — a clear reminder of why you should never use Python&amp;rsquo;s standard &lt;code&gt;random&lt;/code&gt; module in cryptography (&lt;code&gt;gf2bv&lt;/code&gt; vs. MT19937).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;L3W&lt;/strong&gt; (&lt;em&gt;NovaCTF 2026&lt;/em&gt;) — a case where a brute-force LLL lattice reduction is the fastest and cleanest solution.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One Bit Away&lt;/strong&gt; (&lt;em&gt;niteCTF 2026&lt;/em&gt;) — a challenge hiding an LCG behind a discrete logarithm, where 91 consecutive states for a 90-bit modulus let us construct a lattice and apply LLL.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;1-unholy-trinity-platypwn-2026-when-the-modulus-does-nothing&#34;&gt;1. Unholy Trinity (Platypwn 2026): When the Modulus Does Nothing&lt;/h2&gt;
+&lt;h3 id=&#34;challenge-and-vulnerability&#34;&gt;Challenge and Vulnerability&lt;/h3&gt;
+&lt;p&gt;We are given an authentication server built on a zero-knowledge protocol. A user holds a public key $y = \text{pw}^e \bmod N$ (where $e = 17$ and the modulus $N$ is $2 \times 1337 = 2674$ bits) and must pass 16 rounds of verifying &lt;code&gt;pow(response, e, N) == (announcement * pow(pw_hash, chal, N)) % N&lt;/code&gt;.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Four CTFs, Four Cryptography Lessons: A Walkthrough of Challenges from Recent Competitions | Cryptography &amp; Security</title>
+<meta name="keywords" content="ctf, writeup, cryptography, lattice, lll, mt19937, rsa, cryptanalysis, zkp">
+<meta name="description" content="Recently, I participated in four CTF competitions—Platypwn 2026, Glacier CTF, NovaCTF, and niteCTF. For this writeup, I picked one challenge from each event:
+
+Unholy Trinity (Platypwn 2026) — a classic MITM-style scenario where the secret is recovered because the RSA modulus never wraps around.
+Twisted Vigenère (Glacier CTF 2026) — a clear reminder of why you should never use Python&rsquo;s standard random module in cryptography (gf2bv vs. MT19937).
+L3W (NovaCTF 2026) — a case where a brute-force LLL lattice reduction is the fastest and cleanest solution.
+One Bit Away (niteCTF 2026) — a challenge hiding an LCG behind a discrete logarithm, where 91 consecutive states for a 90-bit modulus let us construct a lattice and apply LLL.
+
+
+1. Unholy Trinity (Platypwn 2026): When the Modulus Does Nothing
+Challenge and Vulnerability
+We are given an authentication server built on a zero-knowledge protocol. A user holds a public key $y = \text{pw}^e \bmod N$ (where $e = 17$ and the modulus $N$ is $2 \times 1337 = 2674$ bits) and must pass 16 rounds of verifying pow(response, e, N) == (announcement * pow(pw_hash, chal, N)) % N.">
+<meta name="author" content="">
+<link rel="canonical" href="http://localhost:1313/en/posts/writeups-1/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.68e6a86280b3f6bdd5c6af2f23dea1007fc022597d78d46786b8d0385b064f9f.css" integrity="sha256-aOaoYoCz9r3Vxq8vI96hAH/AIll9eNRnhrjQOFsGT58=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://localhost:1313/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="http://localhost:1313/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://localhost:1313/apple-touch-icon.png">
+<link rel="mask-icon" href="http://localhost:1313/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="uk" href="http://localhost:1313/posts/writeups-1/">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/en/posts/writeups-1/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
+
+
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://localhost:1313/en/" accesskey="h" title="Cryptography &amp; Security (Alt + H)">Cryptography &amp; Security</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="http://localhost:1313/" title="UA"
+                                aria-label="UA">Uk</a>
+                        </li>
+                    </ul>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://localhost:1313/en/posts/" title="Posts">
+                    <span>Posts</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/en/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/en/about/" title="About">
+                    <span>About</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Four CTFs, Four Cryptography Lessons: A Walkthrough of Challenges from Recent Competitions
+    </h1>
+    <div class="post-meta">
+
+<span title='2026-12-14T00:00:00+00:00'>December 14, 2026</span>&nbsp;·&nbsp;<span>11 min</span>&nbsp;|&nbsp;<span>Translations:</span>
+    <ul class="i18n_list">
+        <li>
+            <a href="http://localhost:1313/posts/writeups-1/">Uk</a>
+        </li>
+    </ul>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><p>Recently, I participated in four CTF competitions—<strong>Platypwn 2026</strong>, <strong>Glacier CTF</strong>, <strong>NovaCTF</strong>, and <strong>niteCTF</strong>. For this writeup, I picked one challenge from each event:</p>
+<ol>
+<li><strong>Unholy Trinity</strong> (<em>Platypwn 2026</em>) — a classic MITM-style scenario where the secret is recovered because the RSA modulus never wraps around.</li>
+<li><strong>Twisted Vigenère</strong> (<em>Glacier CTF 2026</em>) — a clear reminder of why you should never use Python&rsquo;s standard <code>random</code> module in cryptography (<code>gf2bv</code> vs. MT19937).</li>
+<li><strong>L3W</strong> (<em>NovaCTF 2026</em>) — a case where a brute-force LLL lattice reduction is the fastest and cleanest solution.</li>
+<li><strong>One Bit Away</strong> (<em>niteCTF 2026</em>) — a challenge hiding an LCG behind a discrete logarithm, where 91 consecutive states for a 90-bit modulus let us construct a lattice and apply LLL.</li>
+</ol>
+<hr>
+<h2 id="1-unholy-trinity-platypwn-2026-when-the-modulus-does-nothing">1. Unholy Trinity (Platypwn 2026): When the Modulus Does Nothing<a hidden class="anchor" aria-hidden="true" href="#1-unholy-trinity-platypwn-2026-when-the-modulus-does-nothing">#</a></h2>
+<h3 id="challenge-and-vulnerability">Challenge and Vulnerability<a hidden class="anchor" aria-hidden="true" href="#challenge-and-vulnerability">#</a></h3>
+<p>We are given an authentication server built on a zero-knowledge protocol. A user holds a public key $y = \text{pw}^e \bmod N$ (where $e = 17$ and the modulus $N$ is $2 \times 1337 = 2674$ bits) and must pass 16 rounds of verifying <code>pow(response, e, N) == (announcement * pow(pw_hash, chal, N)) % N</code>.</p>
+<p>Here is the core part of the server code—admin key generation and the <code>login()</code> loop:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>BITLEN <span style="color:#f92672">=</span> <span style="color:#ae81ff">1337</span>
+</span></span><span style="display:flex;"><span>e <span style="color:#f92672">=</span> <span style="color:#ae81ff">17</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">hash_pw</span>(pw: bytes) <span style="color:#f92672">-&gt;</span> int:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> pow(b2l(pw), e, N)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>admin_secret <span style="color:#f92672">=</span> get_random_bytes(<span style="color:#ae81ff">19</span>)
+</span></span><span style="display:flex;"><span>users[<span style="color:#e6db74">&#34;admin&#34;</span>] <span style="color:#f92672">=</span> hash_pw(admin_secret)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">register</span>():
+</span></span><span style="display:flex;"><span>    username <span style="color:#f92672">=</span> input(<span style="color:#e6db74">&#34;Username: &#34;</span>)<span style="color:#f92672">.</span>strip()
+</span></span><span style="display:flex;"><span>    password <span style="color:#f92672">=</span> bytes<span style="color:#f92672">.</span>fromhex(input(<span style="color:#e6db74">&#34;Password(hex): &#34;</span>))
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Checks length (NLEN bytes) and presence of [a-z], [A-Z], [0-9], special char</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">...</span>
+</span></span><span style="display:flex;"><span>    pw_hash <span style="color:#f92672">=</span> hash_pw(password)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> old_username, old_password, old_pw_hash <span style="color:#f92672">in</span> audit_log:
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> old_password <span style="color:#f92672">==</span> password:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> pw_hash <span style="color:#f92672">==</span> old_pw_hash:
+</span></span><span style="display:flex;"><span>            print(flag0)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">login</span>():
+</span></span><span style="display:flex;"><span>    username <span style="color:#f92672">=</span> input(<span style="color:#e6db74">&#34;Username: &#34;</span>)<span style="color:#f92672">.</span>strip()
+</span></span><span style="display:flex;"><span>    pw_hash <span style="color:#f92672">=</span> users<span style="color:#f92672">.</span>get(username)
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">...</span>
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;Authenticating </span><span style="color:#e6db74">{</span>username<span style="color:#e6db74">!r}</span><span style="color:#e6db74"> with committed pw_hash </span><span style="color:#e6db74">{</span>pw_hash<span style="color:#e6db74">}</span><span style="color:#e6db74">...&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> rnd <span style="color:#f92672">in</span> range(ROUNDS):
+</span></span><span style="display:flex;"><span>        announcement <span style="color:#f92672">=</span> int(input(<span style="color:#e6db74">&#34;Announcement(hex): &#34;</span>), <span style="color:#ae81ff">16</span>)
+</span></span><span style="display:flex;"><span>        chal <span style="color:#f92672">=</span> b2l(get_random_bytes(<span style="color:#ae81ff">42</span>)) <span style="color:#f92672">%</span> e
+</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;Challenge: </span><span style="color:#e6db74">{</span>chal<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex;"><span>        response <span style="color:#f92672">=</span> int(input(<span style="color:#e6db74">&#34;Response(hex): &#34;</span>), <span style="color:#ae81ff">16</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> pow(response, e, N) <span style="color:#f92672">!=</span> (announcement <span style="color:#f92672">*</span> pow(pw_hash, chal, N)) <span style="color:#f92672">%</span> N:
+</span></span><span style="display:flex;"><span>            print(<span style="color:#e6db74">&#34;Invalid credentials.&#34;</span>)
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">False</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> username <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;admin&#34;</span>:
+</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;Here is your flag: </span><span style="color:#e6db74">{</span>flag1<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span></code></pre></div><p>There are two flags hidden in this code, and both stem from simple modular arithmetic oversights:</p>
+<ol>
+<li><strong>First flag (<code>FLAG0</code> — registration collision):</strong> The server checks that <code>old_password != password</code>, yet computes the hash as $\text{pw}^e \bmod N$. It is enough to register two passwords $pw_1$ and $pw_2 = pw_1 + N$ (picking $pw_1$ so that both strings contain an uppercase letter, lowercase letter, digit, and special character)—their hashes modulo $N$ match, and the server prints <code>FLAG0</code>.</li>
+<li><strong>Second flag (<code>FLAG1</code> — small exponent without modular wraparound):</strong> Look at the sizes for the <code>admin</code> user:
+<ul>
+<li>The length of <code>admin_secret</code> is $19\text{ bytes} = 152\text{ bits}$.</li>
+<li>After raising it to the power $e = 17$, the maximum bit length is:</li>
+</ul>
+</li>
+</ol>
+$$152 \times 17 = 2584\text{ bits} &lt; 2674\text{ bits (size of } N\text{)}$$<p>Since $\text{admin\_secret}^{17} &lt; N$, the modulo $N$ operation <strong>never wraps around</strong>! And when attempting to log in as <code>admin</code>, the server kindly prints the public value: <code>Authenticating 'admin' with committed pw_hash ...</code></p>
+<h3 id="solution">Solution<a hidden class="anchor" aria-hidden="true" href="#solution">#</a></h3>
+<p>We grab <code>pw_hash</code> on the first login attempt as <code>admin</code>, take the ordinary integer 17th root, and then honestly pass all 16 rounds of the Guillou–Quisquater protocol knowing the secret $x = \text{admin\_secret}$:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> pwn <span style="color:#f92672">import</span> <span style="color:#f92672">*</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> gmpy2
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> Crypto.Util.number <span style="color:#f92672">import</span> long_to_bytes, bytes_to_long
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>io <span style="color:#f92672">=</span> remote(<span style="color:#e6db74">&#34;host&#34;</span>, <span style="color:#ae81ff">1337</span>)
+</span></span><span style="display:flex;"><span>io<span style="color:#f92672">.</span>recvuntil(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;Parameters: N=&#34;</span>)
+</span></span><span style="display:flex;"><span>N <span style="color:#f92672">=</span> int(io<span style="color:#f92672">.</span>recvuntil(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;,&#34;</span>)<span style="color:#f92672">.</span>strip(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;,&#34;</span>), <span style="color:#ae81ff">16</span>)
+</span></span><span style="display:flex;"><span>e <span style="color:#f92672">=</span> <span style="color:#ae81ff">17</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 1. Leak admin&#39;s pw_hash during login attempt</span>
+</span></span><span style="display:flex;"><span>io<span style="color:#f92672">.</span>sendlineafter(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;&gt; &#34;</span>, <span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;2&#34;</span>)
+</span></span><span style="display:flex;"><span>io<span style="color:#f92672">.</span>sendlineafter(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;Username: &#34;</span>, <span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;admin&#34;</span>)
+</span></span><span style="display:flex;"><span>io<span style="color:#f92672">.</span>recvuntil(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;committed pw_hash &#34;</span>)
+</span></span><span style="display:flex;"><span>pw_hash <span style="color:#f92672">=</span> int(io<span style="color:#f92672">.</span>recvuntil(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;...&#34;</span>)<span style="color:#f92672">.</span>strip(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;.&#34;</span>))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Since x^17 &lt; N, the modulus never wrapped — take the exact 17th integer root</span>
+</span></span><span style="display:flex;"><span>x, exact <span style="color:#f92672">=</span> gmpy2<span style="color:#f92672">.</span>iroot(pw_hash, e)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">assert</span> exact, <span style="color:#e6db74">&#34;Root is not exact!&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Reconnect and authenticate honestly</span>
+</span></span><span style="display:flex;"><span>io<span style="color:#f92672">.</span>close()
+</span></span><span style="display:flex;"><span>io <span style="color:#f92672">=</span> remote(<span style="color:#e6db74">&#34;host&#34;</span>, <span style="color:#ae81ff">1337</span>)
+</span></span><span style="display:flex;"><span>io<span style="color:#f92672">.</span>sendlineafter(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;&gt; &#34;</span>, <span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;2&#34;</span>)
+</span></span><span style="display:flex;"><span>io<span style="color:#f92672">.</span>sendlineafter(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;Username: &#34;</span>, <span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;admin&#34;</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> rnd <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">16</span>):
+</span></span><span style="display:flex;"><span>    r_rand <span style="color:#f92672">=</span> <span style="color:#ae81ff">123456789</span> <span style="color:#f92672">+</span> rnd
+</span></span><span style="display:flex;"><span>    announcement <span style="color:#f92672">=</span> pow(r_rand, e, N)
+</span></span><span style="display:flex;"><span>    io<span style="color:#f92672">.</span>sendlineafter(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;Announcement(hex): &#34;</span>, hex(announcement)[<span style="color:#ae81ff">2</span>:]<span style="color:#f92672">.</span>encode())
+</span></span><span style="display:flex;"><span>    io<span style="color:#f92672">.</span>recvuntil(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;Challenge: &#34;</span>)
+</span></span><span style="display:flex;"><span>    chal <span style="color:#f92672">=</span> int(io<span style="color:#f92672">.</span>recvline()<span style="color:#f92672">.</span>strip())
+</span></span><span style="display:flex;"><span>    response <span style="color:#f92672">=</span> (r_rand <span style="color:#f92672">*</span> pow(int(x), chal, N)) <span style="color:#f92672">%</span> N
+</span></span><span style="display:flex;"><span>    io<span style="color:#f92672">.</span>sendlineafter(<span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;Response(hex): &#34;</span>, hex(response)[<span style="color:#ae81ff">2</span>:]<span style="color:#f92672">.</span>encode())
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>print(io<span style="color:#f92672">.</span>recvall()<span style="color:#f92672">.</span>decode())
+</span></span></code></pre></div><hr>
+<h2 id="2-twisted-vigenère-glacier-ctf-why-random-is-not-for-cryptography">2. Twisted Vigenère (Glacier CTF): Why <code>random</code> Is Not for Cryptography<a hidden class="anchor" aria-hidden="true" href="#2-twisted-vigenère-glacier-ctf-why-random-is-not-for-cryptography">#</a></h2>
+<h3 id="challenge-and-vulnerability-1">Challenge and Vulnerability<a hidden class="anchor" aria-hidden="true" href="#challenge-and-vulnerability-1">#</a></h3>
+<p>In this challenge, a Vigenère cipher (byte-wise XOR with a repeating <code>flag</code> key) is applied to a generated plaintext. Here is the encryption logic in <code>gen.py</code>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">Vigenere</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">__init__</span>(self, key: bytes):
+</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>key <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>frombuffer(key, dtype<span style="color:#f92672">=</span>np<span style="color:#f92672">.</span>uint8)<span style="color:#f92672">.</span>copy()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">encrypt</span>(self, plaintext: bytes) <span style="color:#f92672">-&gt;</span> bytes:
+</span></span><span style="display:flex;"><span>        keylen, <span style="color:#f92672">=</span> self<span style="color:#f92672">.</span>key<span style="color:#f92672">.</span>shape
+</span></span><span style="display:flex;"><span>        keystream <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>tile(self<span style="color:#f92672">.</span>key, (len(plaintext) <span style="color:#f92672">+</span> keylen <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">//</span> keylen)[:len(plaintext)]
+</span></span><span style="display:flex;"><span>        ct <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>frombuffer(plaintext, dtype<span style="color:#f92672">=</span>np<span style="color:#f92672">.</span>uint8) <span style="color:#f92672">^</span> keystream
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> ct<span style="color:#f92672">.</span>tobytes()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>vigenere <span style="color:#f92672">=</span> Vigenere(flag)
+</span></span><span style="display:flex;"><span>pt <span style="color:#f92672">=</span> random<span style="color:#f92672">.</span>randbytes(<span style="color:#ae81ff">2536</span>)
+</span></span><span style="display:flex;"><span>ct <span style="color:#f92672">=</span> vigenere<span style="color:#f92672">.</span>encrypt(pt)
+</span></span></code></pre></div><p>At first glance, we know neither the key nor the plaintext <code>pt</code>. However, the author used Python&rsquo;s standard <code>random</code> module, which is backed by the Mersenne Twister (<strong>MT19937</strong>).</p>
+<p>MT19937 is a completely linear generator over the finite field $\mathbb{F}_2$, whose internal state consists of <strong>624 32-bit words</strong> ($624 \times 32 = 19\,968\text{ bits} = 2496\text{ bytes}$). We are given $2536$ bytes of ciphertext—more than enough to recover the entire internal state.</p>
+<p>Because both MT19937 and byte-wise XOR with the key are linear operations over $\mathbb{F}_2$, we can put all $624$ words of the generator state and the unknown flag bytes $k_0, \dots, k_{L-1}$ into a single linear system:</p>
+$$\text{pt}_i(\text{state}) \oplus k_{i \bmod L} = \text{ct}_i$$<h3 id="solution-1">Solution<a hidden class="anchor" aria-hidden="true" href="#solution-1">#</a></h3>
+<p>To avoid recomputing the symbolic output of MT19937 on every iteration, we extract all $2536$ symbolic keystream bytes <strong>once</strong> before the loop using the <a href="https://github.com/maple3142/gf2bv"><code>gf2bv</code></a> library. Then we iterate over candidate flag lengths $L$, fix the known prefix <code>gctf{</code> and closing brace <code>}</code>, and solve the linear system over $\mathbb{F}_2$:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> base64
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> time
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> gf2bv <span style="color:#f92672">import</span> LinearSystem
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> gf2bv.crypto.mt <span style="color:#f92672">import</span> MT19937
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">solve_ultra_fast</span>(ct: bytes, min_len: int <span style="color:#f92672">=</span> <span style="color:#ae81ff">10</span>, max_len: int <span style="color:#f92672">=</span> <span style="color:#ae81ff">70</span>) <span style="color:#f92672">-&gt;</span> bytes <span style="color:#f92672">|</span> <span style="color:#66d9ef">None</span>:
+</span></span><span style="display:flex;"><span>    n_bytes <span style="color:#f92672">=</span> len(ct)
+</span></span><span style="display:flex;"><span>    n_words <span style="color:#f92672">=</span> n_bytes <span style="color:#f92672">//</span> <span style="color:#ae81ff">4</span>
+</span></span><span style="display:flex;"><span>    prefix <span style="color:#f92672">=</span> <span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;gctf{&#34;</span>
+</span></span><span style="display:flex;"><span>    suffix <span style="color:#f92672">=</span> <span style="color:#e6db74">b</span><span style="color:#e6db74">&#34;}&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    t0 <span style="color:#f92672">=</span> time<span style="color:#f92672">.</span>time()
+</span></span><span style="display:flex;"><span>    lin <span style="color:#f92672">=</span> LinearSystem([<span style="color:#ae81ff">32</span>] <span style="color:#f92672">*</span> <span style="color:#ae81ff">624</span> <span style="color:#f92672">+</span> [<span style="color:#ae81ff">8</span>] <span style="color:#f92672">*</span> max_len)
+</span></span><span style="display:flex;"><span>    mt_state <span style="color:#f92672">=</span> lin<span style="color:#f92672">.</span>gens()[:<span style="color:#ae81ff">624</span>]
+</span></span><span style="display:flex;"><span>    key_vars <span style="color:#f92672">=</span> lin<span style="color:#f92672">.</span>gens()[<span style="color:#ae81ff">624</span>:]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    rng <span style="color:#f92672">=</span> MT19937(mt_state)
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Extract all 2536 symbolic bytes ONCE before the loop</span>
+</span></span><span style="display:flex;"><span>    pt_bytes <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(n_words):
+</span></span><span style="display:flex;"><span>        w <span style="color:#f92672">=</span> rng<span style="color:#f92672">.</span>getrandbits(<span style="color:#ae81ff">32</span>)
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> b_offset <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">4</span>):
+</span></span><span style="display:flex;"><span>            pt_bytes<span style="color:#f92672">.</span>append(w[<span style="color:#ae81ff">8</span> <span style="color:#f92672">*</span> b_offset : <span style="color:#ae81ff">8</span> <span style="color:#f92672">*</span> (b_offset <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>)])
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;[+] MT19937 stream ready in </span><span style="color:#e6db74">{</span>time<span style="color:#f92672">.</span>time() <span style="color:#f92672">-</span> t0<span style="color:#e6db74">:</span><span style="color:#e6db74">.2f</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> s&#34;</span>, flush<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> key_len <span style="color:#f92672">in</span> range(min_len, max_len <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>        t_iter <span style="color:#f92672">=</span> time<span style="color:#f92672">.</span>time()
+</span></span><span style="display:flex;"><span>        eqs <span style="color:#f92672">=</span> [key_vars[i] <span style="color:#f92672">^</span> prefix[i] <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(len(prefix))]
+</span></span><span style="display:flex;"><span>        eqs<span style="color:#f92672">.</span>append(key_vars[key_len <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>] <span style="color:#f92672">^</span> suffix[<span style="color:#ae81ff">0</span>])
+</span></span><span style="display:flex;"><span>        eqs<span style="color:#f92672">.</span>extend(key_vars[i] <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(key_len, max_len))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Add ciphertext equations</span>
+</span></span><span style="display:flex;"><span>        eqs<span style="color:#f92672">.</span>extend(
+</span></span><span style="display:flex;"><span>            pt_bytes[i] <span style="color:#f92672">^</span> key_vars[i <span style="color:#f92672">%</span> key_len] <span style="color:#f92672">^</span> ct[i]
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(n_bytes)
+</span></span><span style="display:flex;"><span>        )
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        sol <span style="color:#f92672">=</span> lin<span style="color:#f92672">.</span>solve_one(eqs)
+</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;[*] len=</span><span style="color:#e6db74">{</span>key_len<span style="color:#e6db74">:</span><span style="color:#e6db74">2d</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> (</span><span style="color:#e6db74">{</span>time<span style="color:#f92672">.</span>time() <span style="color:#f92672">-</span> t_iter<span style="color:#e6db74">:</span><span style="color:#e6db74">.2f</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> s)&#34;</span>, flush<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> sol <span style="color:#f92672">is</span> <span style="color:#f92672">not</span> <span style="color:#66d9ef">None</span>:
+</span></span><span style="display:flex;"><span>            recovered_key <span style="color:#f92672">=</span> bytes(sol[<span style="color:#ae81ff">624</span> : <span style="color:#ae81ff">624</span> <span style="color:#f92672">+</span> key_len])
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> all(<span style="color:#ae81ff">32</span> <span style="color:#f92672">&lt;=</span> b <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">127</span> <span style="color:#66d9ef">for</span> b <span style="color:#f92672">in</span> recovered_key):
+</span></span><span style="display:flex;"><span>                <span style="color:#66d9ef">return</span> recovered_key
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">None</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> __name__ <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;__main__&#34;</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">with</span> open(<span style="color:#e6db74">&#34;output.txt&#34;</span>, <span style="color:#e6db74">&#34;r&#34;</span>) <span style="color:#66d9ef">as</span> f:
+</span></span><span style="display:flex;"><span>        ciphertext <span style="color:#f92672">=</span> base64<span style="color:#f92672">.</span>b64decode(<span style="color:#e6db74">&#34;&#34;</span><span style="color:#f92672">.</span>join(f<span style="color:#f92672">.</span>read()<span style="color:#f92672">.</span>split()))
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    flag <span style="color:#f92672">=</span> solve_ultra_fast(ciphertext)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> flag:
+</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;[+] Flag: </span><span style="color:#e6db74">{</span>flag<span style="color:#f92672">.</span>decode()<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span></code></pre></div><hr>
+<h2 id="3-l3w-novactf-when-the-direct-approach-works">3. L3W (NovaCTF): When the Direct Approach Works<a hidden class="anchor" aria-hidden="true" href="#3-l3w-novactf-when-the-direct-approach-works">#</a></h2>
+<h3 id="challenge-and-vulnerability-2">Challenge and Vulnerability<a hidden class="anchor" aria-hidden="true" href="#challenge-and-vulnerability-2">#</a></h3>
+<p>This challenge presents a classic <strong>Learning With Errors (LWE)</strong> instance: we are given a public matrix $A \in \mathbb{Z}_q^{m \times n}$ and a vector $\mathbf{b} = A\mathbf{s} + \mathbf{e} \pmod q$, where $\mathbf{s}$ is the secret vector and $\mathbf{e}$ is a small noise vector. The goal is to recover $\mathbf{s}$.</p>
+<p>Let&rsquo;s look at the parameters in <code>challenge.py</code>:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>N <span style="color:#f92672">=</span> <span style="color:#ae81ff">15</span>
+</span></span><span style="display:flex;"><span>Q <span style="color:#f92672">=</span> <span style="color:#ae81ff">1601</span>
+</span></span><span style="display:flex;"><span>M <span style="color:#f92672">=</span> <span style="color:#ae81ff">30</span>
+</span></span><span style="display:flex;"><span>B <span style="color:#f92672">=</span> <span style="color:#ae81ff">3</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># s[i] in [-3, 3], e[i] in [-3, 3]</span>
+</span></span></code></pre></div><p>In real-world post-quantum cryptography, the dimension $n$ is in the hundreds (e.g., $512$ or $1024$), and the modulus $q$ is in the thousands or millions. Here we only have $n = 15$ unknowns, $m = 30$ equations (an overdetermined system), and a tiny range $[-3, 3]$ for both $\mathbf{s}$ and $\mathbf{e}$.</p>
+<p>With parameters this small, there is no need for fancy algebraic attacks—direct lattice reduction via <strong>LLL</strong> solves this system in milliseconds.</p>
+<h3 id="solution-kannan-embedding--lll">Solution (Kannan Embedding + LLL)<a hidden class="anchor" aria-hidden="true" href="#solution-kannan-embedding--lll">#</a></h3>
+<p>We construct the standard LWE lattice using <strong>Kannan&rsquo;s embedding</strong>. Since $A\mathbf{s} + \mathbf{e} - \mathbf{b} \equiv \mathbf{0} \pmod q$, there exists an integer vector $\mathbf{k} \in \mathbb{Z}^m$ such that:</p>
+$$q\mathbf{k} + A\mathbf{s} - \mathbf{b} = -\mathbf{e}$$<p>We write down a lattice basis of dimension $(m + n + 1) \times (m + n + 1)$ containing the short target vector $\mathbf{v}_{\text{target}} = (-\mathbf{e}, \mathbf{s}, 1)$:</p>
+$$M = \begin{pmatrix} q I_m &amp; 0 &amp; 0 \\ A^T &amp; I_n &amp; 0 \\ -\mathbf{b}^T &amp; 0 &amp; 1 \end{pmatrix}$$<p>Since all entries of $\mathbf{e}$ and $\mathbf{s}$ lie in $[-3, 3]$, the norm of $\mathbf{v}_{\text{target}}$ is tiny compared to the lattice determinant ($\det(M) = q^m = 1601^{30}$). LLL reliably brings it straight to the front:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># SageMath solve script</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> sage.all <span style="color:#f92672">import</span> <span style="color:#f92672">*</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>N, Q, M, B <span style="color:#f92672">=</span> <span style="color:#ae81ff">15</span>, <span style="color:#ae81ff">1601</span>, <span style="color:#ae81ff">30</span>, <span style="color:#ae81ff">3</span>
+</span></span><span style="display:flex;"><span>A_mat <span style="color:#f92672">=</span> Matrix(ZZ, A)
+</span></span><span style="display:flex;"><span>b_vec <span style="color:#f92672">=</span> vector(ZZ, b)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Build the Kannan block matrix (46 x 46)</span>
+</span></span><span style="display:flex;"><span>L <span style="color:#f92672">=</span> block_matrix(ZZ, [
+</span></span><span style="display:flex;"><span>    [Q <span style="color:#f92672">*</span> identity_matrix(M), zero_matrix(M, N), zero_matrix(M, <span style="color:#ae81ff">1</span>)],
+</span></span><span style="display:flex;"><span>    [A_mat<span style="color:#f92672">.</span>T,               identity_matrix(N), zero_matrix(N, <span style="color:#ae81ff">1</span>)],
+</span></span><span style="display:flex;"><span>    [matrix(<span style="color:#f92672">-</span>b_vec),        zero_matrix(<span style="color:#ae81ff">1</span>, N), matrix([[<span style="color:#ae81ff">1</span>]])]
+</span></span><span style="display:flex;"><span>])
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>reduced <span style="color:#f92672">=</span> L<span style="color:#f92672">.</span>LLL()
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> reduced:
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># Look for a row whose last coordinate is ±1</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> abs(row[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]) <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>:
+</span></span><span style="display:flex;"><span>        sign <span style="color:#f92672">=</span> row[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex;"><span>        e_rec <span style="color:#f92672">=</span> <span style="color:#f92672">-</span>sign <span style="color:#f92672">*</span> row[:M]
+</span></span><span style="display:flex;"><span>        s_rec <span style="color:#f92672">=</span> sign <span style="color:#f92672">*</span> row[M:M<span style="color:#f92672">+</span>N]
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> all(<span style="color:#f92672">-</span>B <span style="color:#f92672">&lt;=</span> x <span style="color:#f92672">&lt;=</span> B <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> s_rec) <span style="color:#f92672">and</span> all(<span style="color:#f92672">-</span>B <span style="color:#f92672">&lt;=</span> x <span style="color:#f92672">&lt;=</span> B <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> e_rec):
+</span></span><span style="display:flex;"><span>            print(<span style="color:#e6db74">&#34;[+] Secret s:&#34;</span>, list(s_rec))
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">break</span>
+</span></span></code></pre></div><hr>
+<h2 id="4-one-bit-away-nitectf-finding-a-lattice-where-none-seems-to-exist">4. One Bit Away (niteCTF): Finding a Lattice Where None Seems to Exist<a hidden class="anchor" aria-hidden="true" href="#4-one-bit-away-nitectf-finding-a-lattice-where-none-seems-to-exist">#</a></h2>
+<h3 id="challenge-and-vulnerability-3">Challenge and Vulnerability<a hidden class="anchor" aria-hidden="true" href="#challenge-and-vulnerability-3">#</a></h3>
+<p>At first glance, this looks like a discrete logarithm problem modulo a 2048-bit prime $p$: we are given $91$ values $h_i = 2^{s_i} \bmod p$, where $s_i$ are consecutive states of a Linear Congruential Generator (LCG) with known parameters $a, b, n$:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>p <span style="color:#f92672">=</span> <span style="color:#ae81ff">22071430248910391178659812508340558852339047114677874606453681167209573010187196818515828535897347990435497986100303152527293054745203541433125047119175254496409703255972819029897926356853129044601431050680411056976187826113773865407170394595654466626596134045091116954493673139961813993928553219533811125312083402424394672637459878727232599264343483124203409133231675265097286997380359662691313641704860417858752539257282261343395498452451784981938621829800591911905018378271150374504271109311748629225843618127693293531699440092986851652543732677706759882482183276942850015277149895683441879325597338963281140299099</span>  <span style="color:#75715e"># 2048-bit prime</span>
+</span></span><span style="display:flex;"><span>n <span style="color:#f92672">=</span> getPrime(<span style="color:#ae81ff">90</span>)
+</span></span><span style="display:flex;"><span>a <span style="color:#f92672">=</span> getRandomRange(<span style="color:#ae81ff">2</span>, n)
+</span></span><span style="display:flex;"><span>b <span style="color:#f92672">=</span> getRandomRange(<span style="color:#ae81ff">2</span>, n)
+</span></span><span style="display:flex;"><span>s0 <span style="color:#f92672">=</span> getPrime(<span style="color:#ae81ff">90</span>)
+</span></span><span style="display:flex;"><span>g <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">lcg</span>(s):
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
+</span></span><span style="display:flex;"><span>        s <span style="color:#f92672">=</span> (a<span style="color:#f92672">*</span>s<span style="color:#f92672">+</span>b) <span style="color:#f92672">%</span> n
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">yield</span> s
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>states <span style="color:#f92672">=</span> [next(generator) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">91</span>)]
+</span></span><span style="display:flex;"><span>hs <span style="color:#f92672">=</span> [pow(g, state, p) <span style="color:#66d9ef">for</span> state <span style="color:#f92672">in</span> states]
+</span></span></code></pre></div><p>Solving the discrete logarithm modulo a 2048-bit prime $p$ directly is out of the question. But look closely at the challenge title (<strong>One Bit Away</strong>) and the parameters:</p>
+<ul>
+<li>The generator modulus $n$ is <strong>90 bits</strong>.</li>
+<li>The number of given states in <code>hs</code> is <strong>91</strong> ($s_1, s_2, \dots, s_{91}$)—one more than the bit length of $n$!</li>
+</ul>
+<p>The first step is to eliminate the affine shift $+b$ in the recurrence $s_{i+1} = a s_i + b \pmod n$. We make the substitution $x_i = s_i + c \bmod n$, where $c = b(a - 1)^{-1} \bmod n$. The sequence then turns into a pure geometric progression without a constant term:</p>
+$$x_i \equiv a^i x_0 \pmod n$$<p>Multiplying each $h_i$ by $g^c \bmod p$, we obtain $H_i = g^{x_i} \bmod p$, where the exponents $x_i \in [0, n)$ are exact integer representatives.</p>
+<p>Now for the key idea: we build a lattice to find short integer coefficient vectors $\mathbf{v} = (v_1, \dots, v_{91}) \in \mathbb{Z}^{91}$ satisfying:</p>
+$$\sum_{i=1}^{91} v_i a^i \equiv 0 \pmod n$$<p>Because $x_i \equiv a^i x_0 \pmod n$, any such linear combination automatically cancels the sum of exponents modulo $n$, meaning that over the integers it equals some exact multiple of $n$:</p>
+$$\sum_{i=1}^{91} v_i x_i = m \cdot n$$<p>Since we have <strong>91</strong> variables for a 90-bit modulus $n$, <strong>LLL</strong> finds vectors $\mathbf{v}$ with very small entries ($v_i \in \{-1, 0, 1, 2\}$). And because $0 \le x_i &lt; n$, the integer multiplier $m$ is also tiny ($\vert{}m\vert{} \le \sum \vert{}v_i\vert{}$)!</p>
+<p>Moving this equation into the exponent modulo $p$:</p>
+$$\prod_{i=1}^{91} H_i^{v_i} \equiv g^{\sum_{i=1}^{91} v_i x_i} \equiv (g^n)^m \pmod p$$<p>Since $\vert{}m\vert{}$ does not exceed a few dozen, we instantly recover the exact value of $m$ by checking small powers $(g^n)^m$, obtaining an exact linear equation $\sum v_i x_i = m \cdot n$ <strong>without</strong> the modulus $n$.</p>
+<h3 id="solution-2">Solution<a hidden class="anchor" aria-hidden="true" href="#solution-2">#</a></h3>
+<p>We collect 91 linearly independent equations from the short vectors produced by LLL, solve the linear system over $\mathbb{Q}$, recover $x_1$ and $s_1$, and step the LCG backward by one step to get $s_0$:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> sage.all <span style="color:#f92672">import</span> <span style="color:#f92672">*</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">solve_lcg_dlp</span>(p, g, n, a, b, hs):
+</span></span><span style="display:flex;"><span>    k_len <span style="color:#f92672">=</span> len(hs)
+</span></span><span style="display:flex;"><span>    Fp <span style="color:#f92672">=</span> GF(p)
+</span></span><span style="display:flex;"><span>    Zn <span style="color:#f92672">=</span> Zmod(n)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># 1. Switch to geometric progression x_i = s_i + c (mod n)</span>
+</span></span><span style="display:flex;"><span>    c <span style="color:#f92672">=</span> Integer(Zn(b) <span style="color:#f92672">*</span> Zn(a <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>)<span style="color:#f92672">**</span>(<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>))
+</span></span><span style="display:flex;"><span>    g_c <span style="color:#f92672">=</span> Fp(g)<span style="color:#f92672">**</span>c
+</span></span><span style="display:flex;"><span>    Hs <span style="color:#f92672">=</span> [Fp(h) <span style="color:#f92672">*</span> g_c <span style="color:#66d9ef">for</span> h <span style="color:#f92672">in</span> hs]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># 2. Build the lattice to find short vectors v: sum(v_i * a^(i+1)) == 0 (mod n)</span>
+</span></span><span style="display:flex;"><span>    W <span style="color:#f92672">=</span> <span style="color:#ae81ff">2</span><span style="color:#f92672">**</span><span style="color:#ae81ff">100</span>
+</span></span><span style="display:flex;"><span>    M <span style="color:#f92672">=</span> Matrix(ZZ, k_len <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>, k_len <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(k_len):
+</span></span><span style="display:flex;"><span>        M[i, i] <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>        M[i, k_len] <span style="color:#f92672">=</span> Integer(Zn(a)<span style="color:#f92672">**</span>(i <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>)) <span style="color:#f92672">*</span> W
+</span></span><span style="display:flex;"><span>    M[k_len, k_len] <span style="color:#f92672">=</span> n <span style="color:#f92672">*</span> W
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    L <span style="color:#f92672">=</span> M<span style="color:#f92672">.</span>LLL()
+</span></span><span style="display:flex;"><span>    short_vectors <span style="color:#f92672">=</span> [list(row[:k_len]) <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> L <span style="color:#66d9ef">if</span> row[k_len] <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#f92672">and</span> any(row[:k_len])]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># 3. Lookup table of small powers (g^n)^m for fast recovery of m</span>
+</span></span><span style="display:flex;"><span>    gn <span style="color:#f92672">=</span> Fp(g)<span style="color:#f92672">**</span>n
+</span></span><span style="display:flex;"><span>    gn_inv <span style="color:#f92672">=</span> gn<span style="color:#f92672">**</span>(<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    max_m <span style="color:#f92672">=</span> max(sum(abs(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> v) <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> short_vectors) <span style="color:#f92672">+</span> <span style="color:#ae81ff">5</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    baby_steps <span style="color:#f92672">=</span> {Fp(<span style="color:#ae81ff">1</span>): <span style="color:#ae81ff">0</span>}
+</span></span><span style="display:flex;"><span>    curr_pos, curr_neg <span style="color:#f92672">=</span> Fp(<span style="color:#ae81ff">1</span>), Fp(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> m <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">1</span>, max_m <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex;"><span>        curr_pos <span style="color:#f92672">*=</span> gn
+</span></span><span style="display:flex;"><span>        curr_neg <span style="color:#f92672">*=</span> gn_inv
+</span></span><span style="display:flex;"><span>        baby_steps[curr_pos] <span style="color:#f92672">=</span> m
+</span></span><span style="display:flex;"><span>        baby_steps[curr_neg] <span style="color:#f92672">=</span> <span style="color:#f92672">-</span>m
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># 4. Gather 91 linearly independent equations over QQ</span>
+</span></span><span style="display:flex;"><span>    equations, rhs <span style="color:#f92672">=</span> [], []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> short_vectors:
+</span></span><span style="display:flex;"><span>        target <span style="color:#f92672">=</span> Fp(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(k_len):
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> v[i] <span style="color:#f92672">!=</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex;"><span>                target <span style="color:#f92672">*=</span> Hs[i]<span style="color:#f92672">**</span>v[i]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> target <span style="color:#f92672">in</span> baby_steps:
+</span></span><span style="display:flex;"><span>            equations<span style="color:#f92672">.</span>append(v)
+</span></span><span style="display:flex;"><span>            rhs<span style="color:#f92672">.</span>append(baby_steps[target] <span style="color:#f92672">*</span> n)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> len(equations) <span style="color:#f92672">&gt;=</span> k_len <span style="color:#f92672">and</span> Matrix(QQ, equations)<span style="color:#f92672">.</span>rank() <span style="color:#f92672">==</span> k_len:
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">break</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># 5. Solve the system and recover s_0</span>
+</span></span><span style="display:flex;"><span>    x_sol <span style="color:#f92672">=</span> Matrix(QQ, equations[:k_len])<span style="color:#f92672">.</span>solve_right(vector(QQ, rhs[:k_len]))
+</span></span><span style="display:flex;"><span>    x_1 <span style="color:#f92672">=</span> Integer(x_sol[<span style="color:#ae81ff">0</span>])
+</span></span><span style="display:flex;"><span>    s_1 <span style="color:#f92672">=</span> Integer(Zn(x_1 <span style="color:#f92672">-</span> c))
+</span></span><span style="display:flex;"><span>    s_0 <span style="color:#f92672">=</span> Integer(Zn(s_1 <span style="color:#f92672">-</span> b) <span style="color:#f92672">*</span> Zn(a)<span style="color:#f92672">**</span>(<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>))
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> s_0
+</span></span></code></pre></div><hr>
+<h2 id="conclusion">Conclusion<a hidden class="anchor" aria-hidden="true" href="#conclusion">#</a></h2>
+<p>These four challenges nicely illustrate key approaches to solving CTF crypto problems:</p>
+<ul>
+<li><strong>Check bounds and sizes</strong> (<em>Unholy Trinity</em>): if an operation modulo $N$ does not actually wrap around $N$, the cryptographic hardness disappears.</li>
+<li><strong>Never use <code>random</code> for secrets or nonces</strong> (<em>Twisted Vigenère</em>): the state of MT19937 is linear over $\mathbb{F}_2$ and can be recovered in seconds.</li>
+<li><strong>Evaluate the actual hardness of parameters</strong> (<em>L3W</em>): before looking for exotic attacks, check whether standard LLL handles the dimension directly.</li>
+<li><strong>Look for hidden linearity</strong> (<em>One Bit Away</em>): unlike classic LWE challenges where LLL is obvious, you often run into constructions where the reduction is hidden—learning to &ldquo;spot the lattice&rdquo; makes all the difference.</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://localhost:1313/en/tags/ctf/">Ctf</a></li>
+      <li><a href="http://localhost:1313/en/tags/writeup/">Writeup</a></li>
+      <li><a href="http://localhost:1313/en/tags/cryptography/">Cryptography</a></li>
+      <li><a href="http://localhost:1313/en/tags/lattice/">Lattice</a></li>
+      <li><a href="http://localhost:1313/en/tags/lll/">Lll</a></li>
+      <li><a href="http://localhost:1313/en/tags/mt19937/">Mt19937</a></li>
+      <li><a href="http://localhost:1313/en/tags/rsa/">Rsa</a></li>
+      <li><a href="http://localhost:1313/en/tags/cryptanalysis/">Cryptanalysis</a></li>
+      <li><a href="http://localhost:1313/en/tags/zkp/">Zkp</a></li>
+    </ul>
+<nav class="paginav">
+  <a class="next" href="http://localhost:1313/en/posts/gpv-and-parallelepiped/">
+    <span class="title">Next »</span>
+    <span>Why Cryptography Needs the Discrete Gaussian: From the Parallelepiped Attack to the GPV Framework</span>
+  </a>
+</nav>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2027 <a href="http://localhost:1313/en/">Cryptography &amp; Security</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'copy';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'copied!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

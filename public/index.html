@@ -66,23 +66,20 @@
         document.querySelector("html").dataset.theme = 'light';
     }
 
-</script>
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        renderMathInElement(document.body, {
-          delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false},
-              {left: '\\(', right: '\\)', display: false},
-              {left: '\\[', right: '\\]', display: true}
-          ],
-          throwOnError : false
-        });
-    });
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
 
 
 	<meta name="generator" content="Hugo 0.171.0">
@@ -170,9 +167,71 @@
     <line x1="17.5" y1="6.5" x2="17.5" y2="6.5"></line>
 </svg>
     </a>
+    <a href="mailto:maxymvm@gmail.com" target="_blank" rel="noopener noreferrer me"
+        title="Email">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 21" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+    <polyline points="22,6 12,13 2,6"></polyline>
+</svg>
+    </a>
+    <a href="https://ctftime.org/team/454983" target="_blank" rel="noopener noreferrer me"
+        title="Ctftime">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220.000000 200.000000" preserveAspectRatio="xMidYMid meet">
+    <g transform="translate(0.000000,200.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
+        <path d="M365 1499 c201 -275 365 -503 365 -507 0 -4 -84 -120 -188 -259 -103
+            -139 -263 -355 -356 -480 -93 -125 -173 -229 -178 -231 -45 -19 101 -22 992
+            -22 l1000 0 0 1000 0 1000 -1000 0 -999 0 364 -501z m1310 -509 l0 -305 -312
+            -3 -313 -2 0 310 0 310 313 -2 312 -3 0 -305z" />
+        <path d="M1150 1194 c0 -2 -1 -95 -1 -206 l0 -203 216 -3 215 -2 0 210 0 210
+            -157 0 -158 0 98 -98 c53 -53 97 -101 97 -106 0 -4 -42 -48 -92 -97 l-93 -88
+            -28 26 -27 27 65 66 65 66 -100 101 c-55 55 -100 99 -100 97z" />
+    </g>
+</svg>
+    </a>
 </div>
 
     </footer>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Конструюємо свій ZKP та розбираємось в MPC-in-the-Head
+      <span class="entry-hint" title="Draft">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" fill="currentColor">
+          <path
+            d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
+        </svg>
+      </span>
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> З будь-якої задачі класу NP можна побудувати доведення з нульовим розголошенням (ZKP).
+У 1986 році (повна журнальна версія вийшла у 1991-му) Одед Голдрейх, Сільвіо Мікалі та Аві Відгерсон довели фундаментальну теорему в роботі Proofs that Yield Nothing But Their Validity, or All Languages in NP Have Zero-Knowledge Proof Systems:
+“Assuming the existence of secure encryption functions, every language in NP has a zero-knowledge proof system.”
+(«За умови існування надійних схем шифрування, кожна мова в класі NP має систему доведення з нульовим розголошенням.»)
+...</p>
+  </div>
+  <footer class="entry-footer">
+
+<span title='2026-12-30T00:00:00+00:00'>30 грудня 2026 р.</span>&nbsp;·&nbsp;<span>13 хвилин</span></footer>
+  <a class="entry-link" aria-label="post link to Конструюємо свій ZKP та розбираємось в MPC-in-the-Head" href="http://localhost:1313/posts/zkp-mpc-in-the-head/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Чотири CTF — чотири уроки криптографії: ділюсь оглядом задач з останніх CTF змагань
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>Останнім часом я брав участь у чотирьох CTF-змаганнях — Platypwn 2026, Glacier CTF, NovaCTF та niteCTF. Для цього розбору я відібрав по одній задачі з кожного івенту:
+Unholy Trinity (Platypwn 2026) — класичний MITM-сценарій, де секрет відновлюється через відсутність переповнення модуля в RSA. Twisted Vigenère (Glacier CTF 2026) — наочне нагадування, чому не можна використовувати стандартний random із Python у криптографії (gf2bv проти MT19937). L3W (NovaCTF 2026) — випадок, коли рішення «в лоб» через редукцію ґратки LLL є найшвидшим і найправильнішим. One Bit Away (niteCTF 2026) — задача, де за дискретним логарифмом ховається LCG, а 91 послідовний стан для 90-бітного модуля дає змогу витягнути ґратку й застосувати LLL. 1. Unholy Trinity (Platypwn 2026): коли модуль не працює Умова та вразливість Перед нами сервер автентифікації, побудований на базі протоколу з нульовим розголошенням. Учасник має публічний ключ $y = \text{pw}^e \bmod N$ (де $e = 17$, а модуль $N$ має розмір $2 \times 1337 = 2674$ біти) і повинен пройти 16 раундів перевірки pow(response, e, N) == (announcement * pow(pw_hash, chal, N)) % N.
+...</p>
+  </div>
+  <footer class="entry-footer">
+
+<span title='2026-12-14T00:00:00+00:00'>14 грудня 2026 р.</span>&nbsp;·&nbsp;<span>11 хвилин</span></footer>
+  <a class="entry-link" aria-label="post link to Чотири CTF — чотири уроки криптографії: ділюсь оглядом задач з останніх CTF змагань" href="http://localhost:1313/posts/writeups-1/"></a>
 </article>
 
 <article class="post-entry"> 
@@ -194,7 +253,7 @@
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
+        <span>&copy; 2027 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
 
     
     
@@ -210,7 +269,8 @@
         <polyline points="17 11 12 6 7 11"></polyline>
         <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
-</a>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
 
 <script>
     let menu = document.getElementById('menu');

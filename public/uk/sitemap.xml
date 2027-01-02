@@ -2,29 +2,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>http://localhost:1313/tags/cryptanalysis/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <loc>http://localhost:1313/tags/cryptography/</loc>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/cryptography/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/cryptography/"
+                />
   </url><url>
-    <loc>http://localhost:1313/tags/falcon/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://localhost:1313/tags/gpv/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://localhost:1313/tags/lattice/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>http://localhost:1313/tags/lattice-crypto/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <loc>http://localhost:1313/tags/mpc-in-the-head/</loc>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://localhost:1313/posts/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/posts/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/posts/"
+                />
   </url><url>
     <loc>http://localhost:1313/tags/rust/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/rust/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/rust/"
+                />
   </url><url>
     <loc>http://localhost:1313/tags/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="uk-UA"
@@ -36,14 +57,27 @@
                 href="http://localhost:1313/en/tags/"
                 />
   </url><url>
-    <loc>http://localhost:1313/posts/gpv-and-parallelepiped/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <loc>http://localhost:1313/tags/zkboo/</loc>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>http://localhost:1313/posts/test-post/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <loc>http://localhost:1313/tags/zkp/</loc>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/zkp/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/zkp/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/posts/zkp-mpc-in-the-head/</loc>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>http://localhost:1313/</loc>
-    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-30T00:00:00+00:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="uk-UA"
@@ -53,6 +87,149 @@
                 rel="alternate"
                 hreflang="en-US"
                 href="http://localhost:1313/en/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/cryptanalysis/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/cryptanalysis/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/cryptanalysis/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/ctf/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/ctf/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/ctf/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/lattice/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/lattice/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/lattice/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/lll/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/lll/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/lll/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/mt19937/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/mt19937/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/mt19937/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/rsa/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/rsa/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/rsa/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/writeup/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/writeup/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/writeup/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/posts/writeups-1/</loc>
+    <lastmod>2026-12-14T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/posts/writeups-1/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/posts/writeups-1/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/falcon/</loc>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/falcon/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/falcon/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/tags/gpv/</loc>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/tags/gpv/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/tags/gpv/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/posts/gpv-and-parallelepiped/</loc>
+    <lastmod>2026-12-04T00:00:00+00:00</lastmod>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/posts/gpv-and-parallelepiped/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/posts/gpv-and-parallelepiped/"
                 />
   </url><url>
     <loc>http://localhost:1313/categories/</loc>
@@ -65,6 +242,18 @@
                 rel="alternate"
                 hreflang="en-US"
                 href="http://localhost:1313/en/categories/"
+                />
+  </url><url>
+    <loc>http://localhost:1313/about/</loc>
+    <xhtml:link
+                rel="alternate"
+                hreflang="uk-UA"
+                href="http://localhost:1313/about/"
+                />
+    <xhtml:link
+                rel="alternate"
+                hreflang="en-US"
+                href="http://localhost:1313/en/about/"
                 />
   </url>
 </urlset>

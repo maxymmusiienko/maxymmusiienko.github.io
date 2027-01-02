@@ -1,7 +1,7 @@
 ---
 title: "Four CTFs, Four Cryptography Lessons: A Walkthrough of Challenges from Recent Competitions"
 date: 2026-12-14
-tags: ["ctf", "writeup", "cryptography", "lattice", "lll", "mt19937", "rsa"]
+tags: ["ctf", "writeup", "cryptography", "lattice", "lll", "mt19937", "rsa", "cryptanalysis", "zkp"]
 math: true
 ---
 

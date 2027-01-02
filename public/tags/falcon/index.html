@@ -20,6 +20,7 @@
 <meta name="msapplication-TileColor" content="#2e2e33">
 <link rel="alternate" type="application/rss+xml" href="http://localhost:1313/tags/falcon/index.xml" title="rss">
 <link rel="alternate" hreflang="uk" href="http://localhost:1313/tags/falcon/">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/en/tags/falcon/">
 <noscript>
     <style>
         #theme-toggle,
@@ -65,23 +66,20 @@
         document.querySelector("html").dataset.theme = 'light';
     }
 
-</script>
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        renderMathInElement(document.body, {
-          delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false},
-              {left: '\\(', right: '\\)', display: false},
-              {left: '\\[', right: '\\]', display: true}
-          ],
-          throwOnError : false
-        });
-    });
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
 
 
 </head>
@@ -158,28 +156,13 @@
   </div>
   <footer class="entry-footer">
 
-<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>5 хвилин</span></footer>
+<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>7 хвилин</span></footer>
   <a class="entry-link" aria-label="post link to Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV" href="http://localhost:1313/posts/gpv-and-parallelepiped/"></a>
-</article>
-
-<article class="post-entry tag-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">Перевірка формул і коду
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>Перевіряємо рендеринг кільця поліномів $\mathcal{R}_q = \mathbb{Z}_q[X]/(X^n &#43; 1)$:
-$$\mathbf{s} = (s_1, s_2) \in \mathcal{R}_q^2, \quad s_1 &#43; s_2 h \equiv c \pmod{q}$$ def norm_sq(v): return sum(x * x for x in v) </p>
-  </div>
-  <footer class="entry-footer">
-
-<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>1 хвилина</span></footer>
-  <a class="entry-link" aria-label="post link to Перевірка формул і коду" href="http://localhost:1313/posts/test-post/"></a>
 </article>
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
+        <span>&copy; 2027 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
 
     
     
@@ -195,7 +178,8 @@ $$\mathbf{s} = (s_1, s_2) \in \mathcal{R}_q^2, \quad s_1 &#43; s_2 h \equiv c \p
         <polyline points="17 11 12 6 7 11"></polyline>
         <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
-</a>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
 
 <script>
     let menu = document.getElementById('menu');

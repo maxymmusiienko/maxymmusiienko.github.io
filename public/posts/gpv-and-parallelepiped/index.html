@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="robots" content="noindex, nofollow">
 <title>Навіщо криптографії дискретний гауссіан: від атаки паралелепіпеда до фреймворку GPV | Сучасна криптографія та безпека</title>
-<meta name="keywords" content="lattice-crypto, gpv, cryptanalysis, rust, falcon">
+<meta name="keywords" content="lattice, gpv, cryptanalysis, rust, falcon, cryptography">
 <meta name="description" content="У постквантовій криптографії на ґратках є одна підступна річ: на папері схема цифрового підпису може виглядати елегантно й математично бездоганно, але одна «неправильна» геометрична деталь у способі округлення повністю знищує її безпеку.
 У цій статті розберемося на пальцях та на 2D-прикладах із кодом на Rust, чому наївні підписи на ґратках «зливають» приватний ключ через звичайну статистику, і навіщо криптографи вигадали складні алгоритми семплювання з дискретного гауссіана (фреймворк GPV).
 
@@ -23,6 +23,7 @@
 <meta name="theme-color" content="#2e2e33">
 <meta name="msapplication-TileColor" content="#2e2e33">
 <link rel="alternate" hreflang="uk" href="http://localhost:1313/posts/gpv-and-parallelepiped/">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/en/posts/gpv-and-parallelepiped/">
 <noscript>
     <style>
         #theme-toggle,
@@ -68,23 +69,20 @@
         document.querySelector("html").dataset.theme = 'light';
     }
 
-</script>
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        renderMathInElement(document.body, {
-          delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false},
-              {left: '\\(', right: '\\)', display: false},
-              {left: '\\[', right: '\\]', display: true}
-          ],
-          throwOnError : false
-        });
-    });
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
 
 
 </head>
@@ -151,7 +149,12 @@
     </h1>
     <div class="post-meta">
 
-<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>7 хвилин</span>
+<span title='2026-12-04T00:00:00+00:00'>4 грудня 2026 р.</span>&nbsp;·&nbsp;<span>7 хвилин</span>&nbsp;|&nbsp;<span>Переклади:</span>
+    <ul class="i18n_list">
+        <li>
+            <a href="http://localhost:1313/en/posts/gpv-and-parallelepiped/">En</a>
+        </li>
+    </ul>
 
 </div>
   </header> 
@@ -256,25 +259,34 @@ $$s \ge \max_i \|\tilde{\mathbf{b}}_i\| \cdot \omega(\sqrt{\log n})$$<p>Поди
 <p>Звісно, за цю математичну безпеку доводиться платити швидкістю. Послідовна ортогоналізація Грама — Шмідта та обчислення трансцендентних експонент на кожному кроці в наївній реалізації алгоритму Кляйна працюють повільно (квадратична складність за розмірністю $O(n^2)$ і важка арифметика з рухомою комою).</p>
 <p>Саме тому в сучасних стандартах на кшталт <a href="https://falcon-sign.info/">FALCON</a> поверх ідеї GPV додали ще один рівень інженерної магії — <strong>Fast Fourier Sampling (FF sampling)</strong>, який використовує структуру циклотомічних кілець і швидке перетворення Фур&rsquo;є, знижуючи складність семплювання до $O(n \log n)$. Про те, як влаштований FF sampling під капотом, поговоримо в одній із наступних статей.</p>
 <p>А головний висновок простий: складні ймовірнісні надбудови в сучасній криптографії з&rsquo;являються не через любов математиків до ускладнень, а тому, що без них навіть найнадійніша на папері задача розсипається від першого ж статистичного графіка.</p>
+<hr>
+<p>Повний код симуляцій та побудови графіків можна знайти на GitHub: <a href="https://github.com/maxymmusiienko/before_gpv_attacks_simulations">before_gpv_attacks_simulations</a>.</p>
 
 
   </div>
 
   <footer class="post-footer">
     <ul class="post-tags">
-      <li><a href="http://localhost:1313/tags/lattice-crypto/">Lattice-Crypto</a></li>
+      <li><a href="http://localhost:1313/tags/lattice/">Lattice</a></li>
       <li><a href="http://localhost:1313/tags/gpv/">Gpv</a></li>
       <li><a href="http://localhost:1313/tags/cryptanalysis/">Cryptanalysis</a></li>
       <li><a href="http://localhost:1313/tags/rust/">Rust</a></li>
       <li><a href="http://localhost:1313/tags/falcon/">Falcon</a></li>
+      <li><a href="http://localhost:1313/tags/cryptography/">Cryptography</a></li>
     </ul>
+<nav class="paginav">
+  <a class="prev" href="http://localhost:1313/posts/writeups-1/">
+    <span class="title">« Попередня</span>
+    <span>Чотири CTF — чотири уроки криптографії: ділюсь оглядом задач з останніх CTF змагань</span>
+  </a>
+</nav>
 
   </footer>
 </article>
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
+        <span>&copy; 2027 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
 
     
     
@@ -290,7 +302,8 @@ $$s \ge \max_i \|\tilde{\mathbf{b}}_i\| \cdot \omega(\sqrt{\log n})$$<p>Поди
         <polyline points="17 11 12 6 7 11"></polyline>
         <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
-</a>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
 
 <script>
     let menu = document.getElementById('menu');

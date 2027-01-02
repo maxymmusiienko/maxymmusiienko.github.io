@@ -1,0 +1,125 @@
+/* Світла тема (біло-смарагдова) */
+:root {
+    --theme: #f7fbf8 !important;
+    --entry: #ffffff !important;
+    --primary: #112217 !important;
+    --secondary: #436e53 !important;
+    --tertiary: #e6f4ea !important;
+    --content: #1c3324 !important;
+    --code-block-bg: #0f1c14 !important;
+    --code-bg: #eaf6ee !important;
+    --border: #cce3d3 !important;
+    --accent: #15803d;
+    --accent-glow: rgba(21, 128, 61, 0.32);
+    --accent-tint: rgba(21, 128, 61, 0.09);
+}
+
+/* Темна тема (чорно-зелена Matrix) — працює зі штатними класами PaperMod */
+body.dark,
+:root[data-theme="dark"] {
+    --theme: #070a07 !important;
+    --entry: #0c120c !important;
+    --primary: #d6f5d6 !important;
+    --secondary: #76a876 !important;
+    --tertiary: #122112 !important;
+    --content: #c8ebc8 !important;
+    --code-block-bg: #040704 !important;
+    --code-bg: #0f1a0f !important;
+    --border: #193819 !important;
+    --accent: #00ff41;
+    --accent-glow: rgba(0, 255, 65, 0.85);
+    --accent-tint: rgba(0, 255, 65, 0.07);
+}
+
+.post-entry {
+    border: 1px solid var(--border) !important;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.post-entry:hover {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 18px var(--accent-tint);
+}
+
+a:hover, .menu a:hover, .logo a:hover {
+    color: var(--accent) !important;
+}
+
+/* Бічні панелі з шифротекстом */
+.crypto-side-panel {
+    position: fixed;
+    top: 75px;
+    bottom: 20px;
+    width: calc((100vw - 840px) / 2);
+    overflow: hidden;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    pointer-events: none;
+    user-select: none;
+}
+
+.crypto-side-panel.left {
+    left: 0;
+    mask-image: linear-gradient(to right, rgba(0,0,0,0.9) 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.9) 70%, transparent 100%);
+}
+
+.crypto-side-panel.right {
+    right: 0;
+    mask-image: linear-gradient(to left, rgba(0,0,0,0.9) 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.9) 70%, transparent 100%);
+}
+
+.crypto-stream-row {
+    pointer-events: auto;
+    white-space: nowrap;
+    font-family: "JetBrains Mono", "Fira Code", monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    opacity: 0.34;
+    cursor: crosshair;
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition: opacity 0.2s ease, text-shadow 0.2s ease, background-color 0.2s ease;
+    will-change: transform;
+}
+
+body.dark .crypto-stream-row,
+:root[data-theme="dark"] .crypto-stream-row {
+    opacity: 0.28;
+}
+
+.crypto-stream-row:hover {
+    opacity: 1 !important;
+    background-color: var(--accent-tint);
+    text-shadow: 0 0 8px var(--accent-glow);
+    animation-play-state: paused !important;
+    z-index: 10;
+}
+
+.crypto-stream-row.move-left {
+    animation: drift-left var(--dur, 24s) linear infinite;
+}
+
+.crypto-stream-row.move-right {
+    animation: drift-right var(--dur, 24s) linear infinite;
+}
+
+@keyframes drift-left {
+    0%   { transform: translate3d(35%, 0, 0); }
+    100% { transform: translate3d(-115%, 0, 0); }
+}
+
+@keyframes drift-right {
+    0%   { transform: translate3d(-115%, 0, 0); }
+    100% { transform: translate3d(35%, 0, 0); }
+}
+
+@media (max-width: 1240px) {
+    .crypto-side-panel {
+        display: none;
+    }
+}

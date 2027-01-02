@@ -6,13 +6,90 @@
     <description>Recent content in Tags on Сучасна криптографія та безпека</description>
     <generator>Hugo</generator>
     <language>uk-UA</language>
-    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="http://localhost:1313/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Cryptography</title>
+      <link>http://localhost:1313/tags/cryptography/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/cryptography/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mpc-in-the-Head</title>
+      <link>http://localhost:1313/tags/mpc-in-the-head/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/mpc-in-the-head/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rust</title>
+      <link>http://localhost:1313/tags/rust/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/rust/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zkboo</title>
+      <link>http://localhost:1313/tags/zkboo/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/zkboo/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zkp</title>
+      <link>http://localhost:1313/tags/zkp/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/zkp/</guid>
+      <description></description>
+    </item>
     <item>
       <title>Cryptanalysis</title>
       <link>http://localhost:1313/tags/cryptanalysis/</link>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
       <guid>http://localhost:1313/tags/cryptanalysis/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ctf</title>
+      <link>http://localhost:1313/tags/ctf/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/ctf/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lattice</title>
+      <link>http://localhost:1313/tags/lattice/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/lattice/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lll</title>
+      <link>http://localhost:1313/tags/lll/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/lll/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mt19937</title>
+      <link>http://localhost:1313/tags/mt19937/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/mt19937/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rsa</title>
+      <link>http://localhost:1313/tags/rsa/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/rsa/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Writeup</title>
+      <link>http://localhost:1313/tags/writeup/</link>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/tags/writeup/</guid>
       <description></description>
     </item>
     <item>
@@ -27,27 +104,6 @@
       <link>http://localhost:1313/tags/gpv/</link>
       <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
       <guid>http://localhost:1313/tags/gpv/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Lattice</title>
-      <link>http://localhost:1313/tags/lattice/</link>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
-      <guid>http://localhost:1313/tags/lattice/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Lattice-Crypto</title>
-      <link>http://localhost:1313/tags/lattice-crypto/</link>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
-      <guid>http://localhost:1313/tags/lattice-crypto/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Rust</title>
-      <link>http://localhost:1313/tags/rust/</link>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
-      <guid>http://localhost:1313/tags/rust/</guid>
       <description></description>
     </item>
   </channel>

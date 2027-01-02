@@ -66,23 +66,20 @@
         document.querySelector("html").dataset.theme = 'light';
     }
 
-</script>
+</script><link rel="stylesheet" href="/css/hacker-crypto.css">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        renderMathInElement(document.body, {
-          delimiters: [
-              {left: '$$', right: '$$', display: true},
-              {left: '$', right: '$', display: false},
-              {left: '\\(', right: '\\)', display: false},
-              {left: '\\[', right: '\\]', display: true}
-          ],
-          throwOnError : false
-        });
-    });
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ],
+      throwOnError: false
+    });"></script>
 
 
 </head>
@@ -146,28 +143,52 @@
 
 <ul class="terms-tags">
             <li>
-                <a href="http://localhost:1313/tags/cryptanalysis/">Cryptanalysis <sup><strong><sup>1</sup></strong></sup> </a>
+                <a href="http://localhost:1313/tags/cryptanalysis/">Cryptanalysis <sup><strong><sup>2</sup></strong></sup> </a>
             </li>
             <li>
-                <a href="http://localhost:1313/tags/falcon/">Falcon <sup><strong><sup>2</sup></strong></sup> </a>
+                <a href="http://localhost:1313/tags/cryptography/">Cryptography <sup><strong><sup>3</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/ctf/">Ctf <sup><strong><sup>1</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/falcon/">Falcon <sup><strong><sup>1</sup></strong></sup> </a>
             </li>
             <li>
                 <a href="http://localhost:1313/tags/gpv/">Gpv <sup><strong><sup>1</sup></strong></sup> </a>
             </li>
             <li>
-                <a href="http://localhost:1313/tags/lattice/">Lattice <sup><strong><sup>1</sup></strong></sup> </a>
+                <a href="http://localhost:1313/tags/lattice/">Lattice <sup><strong><sup>2</sup></strong></sup> </a>
             </li>
             <li>
-                <a href="http://localhost:1313/tags/lattice-crypto/">Lattice-Crypto <sup><strong><sup>1</sup></strong></sup> </a>
+                <a href="http://localhost:1313/tags/lll/">Lll <sup><strong><sup>1</sup></strong></sup> </a>
             </li>
             <li>
-                <a href="http://localhost:1313/tags/rust/">Rust <sup><strong><sup>1</sup></strong></sup> </a>
+                <a href="http://localhost:1313/tags/mpc-in-the-head/">Mpc-in-the-Head <sup><strong><sup>1</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/mt19937/">Mt19937 <sup><strong><sup>1</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/rsa/">Rsa <sup><strong><sup>1</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/rust/">Rust <sup><strong><sup>2</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/writeup/">Writeup <sup><strong><sup>1</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/zkboo/">Zkboo <sup><strong><sup>1</sup></strong></sup> </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/zkp/">Zkp <sup><strong><sup>2</sup></strong></sup> </a>
             </li>
 </ul>
     </main>
     
 <footer class="footer">
-        <span>&copy; 2026 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
+        <span>&copy; 2027 <a href="http://localhost:1313/">Сучасна криптографія та безпека</a></span> · 
 
     
     
@@ -183,7 +204,8 @@
         <polyline points="17 11 12 6 7 11"></polyline>
         <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
-</a>
+</a><script defer src="/js/hacker-crypto.js"></script>
+
 
 <script>
     let menu = document.getElementById('menu');

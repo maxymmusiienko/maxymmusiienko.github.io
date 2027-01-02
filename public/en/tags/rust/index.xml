@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Rust on Cryptography &amp; Security</title>
+    <link>http://localhost:1313/en/tags/rust/</link>
+    <description>Recent content in Rust on Cryptography &amp; Security</description>
+    <generator>Hugo</generator>
+    <language>en-US</language>
+    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="http://localhost:1313/en/tags/rust/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Why Cryptography Needs the Discrete Gaussian: From the Parallelepiped Attack to the GPV Framework</title>
+      <link>http://localhost:1313/en/posts/gpv-and-parallelepiped/</link>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>http://localhost:1313/en/posts/gpv-and-parallelepiped/</guid>
+      <description>&lt;p&gt;In post-quantum lattice-based cryptography, there is a subtle trap: on paper, a digital signature scheme can look elegant and mathematically flawless, yet a single &amp;ldquo;wrong&amp;rdquo; geometric detail in how you round numbers completely destroys its security.&lt;/p&gt;
+&lt;p&gt;In this article, we will break down intuitively—and with 2D examples and Rust code—why naive lattice signatures &amp;ldquo;leak&amp;rdquo; the private key through basic statistics, and why cryptographers invented sophisticated algorithms for sampling from the discrete Gaussian (the GPV framework).&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
